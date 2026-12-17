@@ -1,0 +1,40 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {clubs:[], posts:[]}
+
+view = (db, me, route) ->
+  [club, sort] = route.split '/'
+  groups = db.clubs
+  active = groups.find (group) -> group.id is club
+  posts = db.posts.filter (post) -> post.club is club
+  posts.sort (a,b) ->
+    delta = if sort is 'top' then b.voters.length - a.voters.length otherwise 0
+    delta or Number(b.id) - Number(a.id)
+  {groups, active, posts, sort}
+
+edit = (db, me, action, take) ->
+  if action is 'create'
+    name = take 'name', 32
+    panic problem 409, 'That club exists.' if db.clubs.some((group) -> group.name is name)
+    db.clubs.push {id:String(db.clubs.length + 1), name}
+    return 'Open your community below.'
+  if action is 'write'
+    club = take 'club'
+    parent = take 'parent'
+    panic problem 404, 'Unknown community.' unless db.clubs.some((group) -> group.id is club)
+    depth = 0
+    if parent isnt 'root'
+      original = db.posts.find (post) -> post.id is parent and post.club is club
+      panic problem 404, 'Unknown parent.' unless original
+      depth = original.depth + 1
+      panic problem 400, 'Start a new thread.' if depth > 5
+    id = String(db.posts.length + 1)
+    db.posts.push {id, club, parent, depth, by:me, text:take('text',220), voters:[]}
+    return 'Posted.'
+  if action is 'vote'
+    post = db.posts.find (item) -> item.id is take('id')
+    panic problem 404, 'Post missing.' unless post
+    post.voters.push me unless post.voters.includes me
+    return 'Vote saved.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 378">
+<rect width="680" height="378" fill="#18181f"/>
+<defs><pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse" x="18" y="60"><rect x="2" y="2" width="42" height="42" rx="9" fill="#0c0c10"/></pattern></defs>
+<rect x="18" y="60" width="368" height="276" fill="url(#grid)"/>
+<rect x="157" y="60" width="44" height="276" rx="9" fill="#ffda76" fill-opacity=".08" stroke="#ffda76"/>
+<g font-family="monospace" font-size="17" fill="#dddbe6" text-anchor="middle">
+<text x="41" y="42" letter-spacing="0">1</text><text x="87" y="42">2</text><text x="133" y="42">3</text><text x="179" y="42" fill="#ffda76">4</text><text x="225" y="42">5</text><text x="271" y="42">6</text><text x="317" y="42">7</text><text x="363" y="42">8</text>
+<text x="41" y="89">0</text><text x="363" y="89">7</text><text x="41" y="135">8</text><text x="363" y="135">15</text>
+<text x="41" y="319">40</text><text x="363" y="319">47</text>
+<text x="179" y="89">3</text><text x="179" y="135">11</text><text x="179" y="181">19</text><text x="179" y="227">27</text>
+<circle cx="179" cy="267" r="17" fill="#5be8d0"/><path fill="#ffda76" d="M179 293l20 20-20 20-20-20Z"/><text x="179" y="273" fill="#111">35</text><text x="179" y="319" fill="#111">43</text></g>
+<path d="M202 313H404M202 267H404" stroke="#928fa4" fill="none"/><path d="M202 221H404" stroke="#ffda76" fill="none"/>
+<g font-family="system-ui,sans-serif" fill="#fff5dc" font-size="18">
+<text x="417" y="44" font-size="14" letter-spacing="2" fill="#ffda76">COLUMN 4</text>
+<text x="417" y="87" font-weight="700" font-size="24">Start at the floor</text>
+<text x="417" y="124">Each row has 8 places.</text><text x="417" y="150">Subtract 8 to go up.</text>
+<text x="417" y="227" fill="#ffda76">③  27 is free. Stop.</text>
+<text x="417" y="273" fill="#5be8d0">②  35 has Aqua.</text>
+<text x="417" y="319">①  43 has Gold.</text></g></svg>

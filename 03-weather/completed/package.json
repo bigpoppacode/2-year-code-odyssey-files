@@ -1,0 +1,20 @@
+{
+  "name": "weather",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "mamba --strict test.mamba",
+    "build": "mamba --strict -c --esm src/forecast.mamba src/weather.mamba -o build && esbuild build/weather.js --bundle --minify --outfile=public/weather.js",
+    "start": "esbuild --servedir=public --serve=127.0.0.1:4365"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@codecomeup/kofu": "2.0.4",
+    "esbuild": "0.25.12",
+    "mambascript": "2.0.4"
+  }
+}

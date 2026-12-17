@@ -1,0 +1,46 @@
+# Read squares left to right, starting at 1.
+lines = [
+  [1,2,3], [4,5,6], [7,8,9],
+  [1,4,7], [2,5,8], [3,6,9],
+  [1,5,9], [3,5,7]
+]
+
+markAt = (index) -> if index % 2 is 0 then 'X' otherwise 'O'
+
+# A round remembers the order of play. Rebuild the board from those moves.
+inspectRound = (moves) ->
+  cells = Array(10).fill ''
+  moves.forEach (square, index) -> cells[square] = markAt index
+  forEvery line in lines
+    [a,b,c] = line
+    if cells[a] and cells[a] is cells[b] and cells[b] is cells[c]
+      return {cells, line, result: cells[a], turn: ''}
+  if moves.length is 9
+    return {cells, line: [], result: 'Draw', turn: ''}
+  {cells, line: [], result: '', turn: markAt(moves.length)}
+
+# Reject a bad click before it can change the turn.
+play = (moves, square) ->
+  board = inspectRound moves
+  return moves if board.result
+  return moves unless Number.isInteger(square) and 1 <= square and square <= 9
+  return moves if board.cells[square]
+  moves.concat [square]
+
+# Find the empty square in a line. Zero means there is no such move.
+finish = (cells, mark) ->
+  forEvery line in lines
+    ours = line.filter (n) -> cells[n] is mark
+    gap = line.find (n) -> cells[n] is ''
+    return gap if ours.length is 2 and gap
+  0
+
+# O looks one move ahead. Break ties in a predictable order.
+choose = (moves) ->
+  board = inspectRound moves
+  return 0 unless board.turn is 'O'
+  cells = board.cells
+  order = [5,1,3,7,9,2,4,6,8]
+  finish(cells, 'O') or finish(cells, 'X') or order.find((n) -> cells[n] is '')
+
+share {markAt, inspectRound, play, finish, choose}

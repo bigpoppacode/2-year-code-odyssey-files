@@ -1,0 +1,60 @@
+grab {randomBytes} from 'node:crypto'
+grab {problem} from '@codecomeup/wardell'
+
+token = -> randomBytes(16).toString 'hex'
+
+install = (api, now) ->
+  accounts = make Map()
+  market = {lot:nothing}
+
+  api.post '/accounts', (ctx) ->
+    name = String(ctx.request.body?.name or '').trim()
+    unless /^[a-zA-Z]{2,16}$/.test name
+      panic problem 400, 'Use 2 to 16 letters.'
+    names = Array.from accounts.values()
+    if names.some (other) -> other.toLowerCase() is name.toLowerCase()
+      panic problem 409, 'Choose an unused name.'
+    key = token()
+    accounts.set key, name
+    {key, name}
+
+  account = (ctx) ->
+    name = accounts.get ctx.request.body?.key
+    panic problem 403, 'Create a practice account.' unless name
+    name
+
+  api.post '/list', (ctx) ->
+    seller = account ctx
+    panic problem 409, 'A lot already exists.' if market.lot
+    data = ctx.request.body
+    title = String(data.title or '').trim()
+    seconds = data.seconds
+    unless title and title.length <= 60 and Number.isInteger(seconds) and 5 <= seconds <= 120
+      panic problem 400, 'Use a short title and 5–120 whole seconds.'
+    deadline = now() + seconds * 1000
+    market.lot = {seller, title, deadline, bids:[]}
+    {note:'Listing open.'}
+
+  api.get '/lot', ->
+    lot = market.lot
+    return {lot:nothing} unless lot
+    left = Math.max 0, lot.deadline - now()
+    winner = if left is 0 then lot.bids.at(-1) or nothing otherwise nothing
+    {lot, seconds:Math.ceil(left / 1000), winner}
+
+  api.post '/bid', (ctx) ->
+    received = now()
+    bidder = account ctx
+    lot = market.lot
+    panic problem 404, 'No current listing.' unless lot
+    panic problem 403, 'Sellers cannot bid.' if bidder is lot.seller
+    if received >= lot.deadline
+      panic problem 409, "Bidding closed. Received #{make Date(received).toISOString()}"
+    amount = ctx.request.body.amount
+    best = lot.bids.at(-1)?.amount or 0
+    unless Number.isInteger(amount) and best < amount <= 10000
+      panic problem 400, "Offer more than #{best}, up to 10000 whole credits."
+    lot.bids.push {bidder, amount, received}
+    {note:"Accepted #{amount} credits."}
+
+share install

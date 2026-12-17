@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 442" width="800" height="442" fill="#fffae5" font-family="system-ui, sans-serif">
+<rect width="800" height="442" rx="16" fill="#111635"/>
+<text x="36" y="41" font-size="15" letter-spacing="2" fill="#51efd0">MATCH POINT  /  THE SAME FIVE MOVES</text>
+<text x="36" y="89" font-size="33" font-weight="800">Which question does O ask first?</text>
+<defs><g id="board"><rect x="0" y="0" width="207" height="207" rx="12" fill="#202957"/><path d="M69 0V207M138 0V207M0 69H207M0 138H207" stroke="#526196"/><g font-size="42" text-anchor="middle" font-weight="bold"><g fill="#ff896c"><text x="104" y="50">X</text><text x="173" y="50">X</text><text x="104" y="119">X</text></g><g fill="#51efd0"><text x="35" y="50">O</text><text x="35" y="188">O</text></g></g></g></defs>
+<g transform="translate(88 125)"><use href="#board"/><circle cx="104" cy="173" r="28" fill="#51efd0"/><text x="104" y="188" fill="#111635" text-anchor="middle" font-size="42" font-weight="bold">O</text></g>
+<g transform="translate(501 125)"><use href="#board"/><rect x="6" y="5" width="57" height="197" rx="20" stroke="#51efd0" stroke-width="2" fill="none"/><circle cx="35" cy="104" r="26" fill="#51efd0"/><text x="35" y="119" fill="#111635" text-anchor="middle" font-size="42" font-weight="bold">O</text></g>
+<path d="M400 136V322" stroke="#454f84"/><circle cx="400" cy="229" r="34" fill="#202957"/><text text-anchor="middle" x="400" y="236" font-size="20">OR</text>
+<g text-anchor="middle"><g font-size="24" font-weight="700"><text x="192" y="374">Can I block? → 8</text><text x="604" y="374">Can I win? → 4</text></g><g font-size="18" fill="#c3d0ff"><text x="192" y="406">X gets another turn.</text><text x="604" y="406">O completes the left column.</text></g></g></svg>

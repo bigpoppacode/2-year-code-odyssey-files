@@ -1,0 +1,32 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  profile: (card) ->
+    name = card.person.name
+    div '.card', {key:name}, =>
+      h2 name
+      p card.person.bio
+      if card.matched
+        p '.tag', 'Matched · chat open'
+        forEvery item in card.messages
+          p '.bubble', "#{item.by} · #{item.text}"
+        @compose 'Send', 'message', (=> @field "Message #{name}", 'text'), {name}
+      else if card.liked
+        strong 'Liked · waiting for a match'
+      otherwise
+        @act "Like #{name}", 'like', {name}
+      @act "Block #{name}", 'block', {name}
+
+  screen: (data, me, route) ->
+    div '.paper', =>
+      p '.tag', 'Fictional adults / classroom demo'
+      h2 'Two likes open a chat.'
+      p 'Blocking hides both profiles from each other for this exercise.'
+    div '.tiles', =>
+      forEvery card in data.profiles
+        @profile card
+    p 'No profiles available.' unless data.profiles.length
+
+mount Lesson, document.querySelector('#app')

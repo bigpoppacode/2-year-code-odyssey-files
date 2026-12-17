@@ -1,0 +1,37 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  search: (event) =>
+    event.preventDefault()
+    params = make URLSearchParams(make FormData(event.target))
+    location.hash = params.toString()
+    @refresh()
+
+  result: (job, me) ->
+    div '.card', {key:job.id}, =>
+      p '.tag', "#{job.mode} · #{job.by}"
+      h2 job.role
+      @act 'Close listing', 'close', {id:job.id} if job.by is me
+
+  screen: (data, me, route) ->
+    div '.split', =>
+      div '.card', =>
+        h2 'Hire a teammate'
+        @compose 'Post opening', 'post', =>
+          @field 'Job title', 'role'
+          @field 'Remote or Local', 'mode'
+      div '.stack', =>
+        form '.card', {onsubmit:@search}, =>
+          @field 'Find a role', 'role', {value:data.q, required:no}
+          @field 'Remote only', 'remote', {type:'checkbox', value:'yes', checked:data.remote, required:no}
+          div '.row', =>
+            button 'Search'
+            @link 'Clear', ''
+        count = if data.jobs.length is 1 then '1 opening' otherwise "#{data.jobs.length} openings"
+        p '.tag', count
+        forEvery job in data.jobs
+          @result job, me
+
+mount Lesson, document.querySelector('#app')

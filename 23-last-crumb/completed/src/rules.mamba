@@ -1,0 +1,21 @@
+menu = [
+  {title:'Egg toast', needs:['eggs','bread'], how:'Top toasted bread with a cooked egg.'}
+  {title:'French toast', needs:['eggs','bread','milk'], how:'Dip bread in beaten eggs and milk. Cook on both sides.'}
+  {title:'Tomato melt', needs:['bread','tomato','cheese'], how:'Layer sliced tomato and cheese on bread. Toast until melted.'}
+  {title:'Cheese omelet', needs:['eggs','cheese'], how:'Fold grated cheese into a cooked egg omelet.'}
+  {title:'Berry shake', needs:['milk','berries'], how:'Blend the berries and milk until smooth.'}
+]
+
+key = (word) -> word.trim().toLowerCase()
+
+shelf = (pantry, query = '') ->
+  stock = make Set pantry.map(key)
+  cards = []
+  forEvery dish in menu
+    continue unless key(dish.title).includes key(query)
+    gaps = dish.needs.filter (item) -> not stock.has key(item)
+    if gaps.length <= 1
+      cards.push {dish, gaps}
+  cards.sort (a,b) -> a.gaps.length - b.gaps.length
+
+share {menu, shelf}

@@ -1,0 +1,25 @@
+grab assert from 'node:assert/strict'
+grab {setup, aim, serve, step} from './src/rules.mamba'
+
+game = step serve setup yes
+assert.equal game.dx, 2
+assert.equal game.dy, 2
+assert.equal game.hits, 1
+run = (g) ->
+  i = 0
+  while i < 180
+    g = step g
+    i += 1
+  g
+game = run game
+assert.equal game.lives, 2
+assert.equal game.live, no
+won = run serve game
+assert.equal won.note, 'Wall cleared'
+assert.equal step(won), won
+assert.equal serve(won), won
+assert.equal aim(game, -50).bat, 36
+ball = Object.assign {}, serve(setup(no)), {dy: 2, dx: 0}
+assert.equal step(ball).dy, -2
+assert.equal step(Object.assign({}, ball, {y: 304, lives: 1})).note, 'Game over'
+present 'Side, miss, final brick, paddle and last life passed.'

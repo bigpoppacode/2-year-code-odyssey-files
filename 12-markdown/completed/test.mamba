@@ -1,0 +1,11 @@
+grab assert from 'node:assert/strict'
+grab {parse} from './src/rules.mamba'
+
+page = parse "# Sound\r\n## Gear\n- Mic\n- Cable\n\n- Clip"
+assert.deepEqual page[0], {kind: 'title', text: 'Sound'}
+assert.deepEqual page[1], {kind: 'sub', text: 'Gear'}
+assert.deepEqual page[2].items, ['Mic', 'Cable']
+assert.deepEqual page[4].items, ['Clip']
+assert.equal parse('<b>Encore</b>')[0].text, '<b>Encore</b>'
+assert.equal parse('#tag')[0].kind, 'copy'
+present 'Headings, list boundaries and literal text passed.'

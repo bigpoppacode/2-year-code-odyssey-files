@@ -1,0 +1,13 @@
+grab assert from 'node:assert/strict'
+grab {alphabet, generate} from './src/rules.mamba'
+
+digits = alphabet ['Digits'], no
+source = [255,250,0,1,2,3,4,5,6,249]
+assert.equal generate(8, digits, (-> source.shift())), '01234569'
+assert.equal alphabet(['Digits'], yes), '23456789'
+assert.throws (-> generate 7, digits)
+assert.throws (-> generate 16, '')
+assert.throws (-> generate 10.5, digits)
+example = generate 64, digits
+assert.match example, /^[0-9]{64}$/
+present 'Only digits, even after a rejected draw.'

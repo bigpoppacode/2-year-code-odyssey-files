@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="362">
+<title>The second card decides whether the board locks</title>
+<rect width="800" height="362" fill="#171719"/>
+<g font-family="sans-serif" fill="#fff9e8">
+<text x="30" y="45" font-size="25" font-weight="bold">One turn, two possible endings</text>
+<path d="M180 178H244M412 178H452Q472 178 472 158V122Q472 104 492 104H539M472 158V232Q472 252 492 252H539" fill="none" stroke="#ffda76" stroke-width="3"/>
+<path fill="#ffda76" d="M244 178l-12 -7v14zM539 104l-12 -7v14zM539 252l-12 -7v14z"/>
+<g fill="#24252b" stroke="#777"><rect x="26" y="130" width="154" height="96" rx="15"/><rect x="245" y="130" width="167" height="96" rx="15"/><rect x="540" y="60" width="236" height="92" rx="15" stroke="#90e5c2"/><rect x="540" y="206" width="236" height="92" rx="15" stroke="#ffda76"/></g>
+<g text-anchor="middle" font-size="18">
+<text x="103" y="168">First flip</text><text x="103" y="201" fill="#9edffa">up = [1]</text>
+<text x="328" y="168">New card</text><text x="328" y="201" fill="#9edffa">+1 turn</text>
+<text x="658" y="96" fill="#90e5c2">8 · Sun</text><text x="658" y="128">Keep both. Clear up.</text>
+<text x="658" y="242" fill="#ffda76">2 · Moon</text><text x="658" y="274">Lock with up = [1, 2]</text>
+<text x="400" y="338" font-size="19">During a miss, every flip returns the same round until hide runs.</text>
+</g></g></svg>

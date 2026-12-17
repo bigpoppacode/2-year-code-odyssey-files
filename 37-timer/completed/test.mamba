@@ -1,0 +1,21 @@
+grab assert from 'node:assert/strict'
+grab {fresh, read, toggle, format} from './src/rules.mamba'
+
+run = toggle fresh(12, 4), 10000
+assert.equal run.deadline, 22000
+assert.equal read(run, 17000).left, 5000
+pause = toggle run, 16000
+assert.equal read(pause, 76000).left, 6000
+again = toggle pause, 76000
+assert.equal again.deadline, 82000
+rest = read again, 90000
+assert.equal rest.phase, 'Break'
+assert.equal rest.count, 1
+assert.equal read(rest, 120000).count, 1
+work = read toggle(rest, 120000), 124000
+assert.equal work.phase, 'Work'
+assert.equal work.count, 1
+assert.equal toggle(run, 22000).count, 1
+assert.equal format(1), '00:01'
+assert.equal format(1500000), '25:00'
+present 'Deadline, interruption and session counts passed.'

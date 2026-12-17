@@ -1,0 +1,121 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, h1, h2, section, div, p, strong, span, form, label, input, button} from '@codecomeup/kofu/view'
+
+blueprint Friends inheritsFrom Komponent
+  state: -> {board: nothing, note: '', busy: no}
+
+  # Only this tab holds the token. Reloading starts a new session.
+  request: (path, data) ->
+    headers = {}
+    headers.authorization = "Bearer #{@token}" if @token
+    options = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      options.method = 'POST'
+      options.body = JSON.stringify data
+    response = waitForIt fetch "/api/#{path}", options
+    result = waitForIt response.json()
+    if response.status is 401
+      @token = nothing
+      @setState {board: nothing}
+    unless response.ok
+      panic make Error(result.msg or 'Check the form and try again.')
+    result
+
+  run: (path, data, field) ->
+    return if @state.busy
+    @setState {busy: yes, note: ''}
+    saved = no
+    attempt
+      if path
+        result = waitForIt @request path, data
+        @token = result.token if result.token
+        field.reset() if field
+        saved = yes
+      board = waitForIt @request 'board'
+      @setState {board}
+    onFail issue
+      note = if saved then 'Saved. Refresh the feed or sign in again.' otherwise issue.message
+      @setState {note}
+    regardless
+      @setState {busy: no}
+
+  enter: (event) =>
+    event.preventDefault()
+    fields = make FormData event.target
+    path = if event.submitter?.value is 'register' then 'register' otherwise 'login'
+    @run path, {name: fields.get('name'), password: fields.get('password')}, event.target
+
+  entry: ->
+    form '.panel.entry', {onsubmit: @enter}, =>
+      p '.tag', 'CLASSROOM NETWORK'
+      h2 'Who can see my post?'
+      p 'Choose a made-up handle and a unique practice password. Other members can see your handle.'
+      label {for: 'name'}, 'Handle · 3–18 lowercase letters or digits'
+      input {id: 'name', name: 'name', required: yes, pattern: '[a-z0-9]{3,18}', autocomplete: 'username'}
+      label {for: 'password'}, 'Password · 12+ characters, up to 72 bytes'
+      input {id: 'password', name: 'password', type: 'password', required: yes, minlength: 12}
+      div '.actions', =>
+        button {value: 'login', disabled: @state.busy}, 'Sign in'
+        button '.gold', {value: 'register', disabled: @state.busy}, 'Create profile'
+
+  # The same form writes either a post or a reply.
+  composer: (path, title) ->
+    send = (event) =>
+      event.preventDefault()
+      fields = make FormData event.target
+      @run path, {message: fields.get('message')}, event.target
+    form '.compose', {onsubmit: send}, =>
+      input {name: 'message', 'aria-label': title, placeholder: if path is 'posts' then 'Write a post' otherwise 'Write a reply', required: yes, maxlength: 280}
+      button '.gold', {disabled: @state.busy}, if path is 'posts' then 'Post' otherwise 'Reply'
+
+  person: (member) ->
+    {name, status} = member
+    div '.person', =>
+      strong "@#{name}"
+      if status in ['Sent', 'Friends']
+        span '.badge', status
+      otherwise
+        action = if status is 'Accept' then 'accept' otherwise 'invite'
+        button {onclick: (=> @run "#{action}/#{name}", {}), disabled: @state.busy}, status
+
+  story: (post) ->
+    div '.panel.post', {key: post.id}, =>
+      p '.tag', "@#{post.author} · FRIENDS ONLY"
+      p '.message', post.message
+      forEvery item in post.comments
+        p '.comment', ->
+          strong "@#{item.author} "
+          span item.message
+      @composer "posts/#{post.id}/comments", "Comment on @#{post.author}’s post"
+
+  home: (board) ->
+    div '.layout', =>
+      section '.panel.people', =>
+        p '.tag', 'YOUR PROFILE'
+        h2 "@#{board.me}"
+        div '.actions', =>
+          button {onclick: (=> @run()), disabled: @state.busy}, 'Refresh feed'
+          button {onclick: (-> location.reload()), disabled: @state.busy}, 'Sign out'
+        p '.tag', 'PEOPLE'
+        p 'Open another tab to add a classmate.' unless board.people.length
+        forEvery member in board.people
+          @person member
+      section =>
+        div '.panel', =>
+          h2 'Friends’ feed'
+          p 'Posts and replies are visible to the author of the post and their current friends.'
+          @composer 'posts', 'Write a post'
+        p '.empty', 'No posts yet. Share one or connect with a friend.' unless board.posts.length
+        forEvery post in board.posts
+          @story post
+
+  present: ->
+    main =>
+      header ->
+        p '.tag', 'CODE COME UP   /   05'
+        h1 'Friends Only'
+      p '.notice', {role: 'status'}, if @state.busy then 'Updating…' otherwise @state.note
+      if @state.board then @home @state.board otherwise @entry()
+
+mount Friends, document.querySelector('#app')

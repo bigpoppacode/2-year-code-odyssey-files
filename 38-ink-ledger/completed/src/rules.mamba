@@ -1,0 +1,30 @@
+fresh = -> {client:'', lines:[], paid:0}
+
+cents = (text) ->
+  unless /^\d{1,6}(\.\d{1,2})?$/.test text
+    panic make Error 'Use up to six digits and two decimal places.'
+  [whole, part] = text.split '.'
+  amount = Number(whole) * 100 + Number((part or '').padEnd(2,'0'))
+  panic make Error 'Use a positive amount.' unless amount > 0
+  amount
+
+money = (amount) -> '$' + (amount / 100).toFixed(2)
+
+total = (bill) ->
+  bill.lines.reduce ((sum, line) -> sum + line.hours * line.rate), 0
+
+balance = (bill) -> total(bill) - bill.paid
+
+addLine = (bill, task, hours, price) ->
+  unless task.trim() and Number.isInteger(hours) and 1 <= hours <= 999
+    panic make Error 'Name the work and enter 1–999 whole hours.'
+  line = {task:task.trim(), hours, rate:cents(price)}
+  Object.assign {}, bill, {lines:bill.lines.concat(line)}
+
+pay = (bill, text) ->
+  amount = cents text
+  if amount > balance bill
+    panic make Error 'Payment exceeds the outstanding balance.'
+  Object.assign {}, bill, {paid:bill.paid + amount}
+
+share {fresh, cents, money, total, balance, addLine, pay}

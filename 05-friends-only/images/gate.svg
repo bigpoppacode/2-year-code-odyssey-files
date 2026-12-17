@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 346" fill="#fff7e6" font-family="system-ui">
+<title>One visibility rule for reading and replying</title>
+<rect x="1" y="1" width="798" height="344" rx="22" fill="#17151f" stroke="#48425b"/>
+<text x="28" y="48" font-size="27" font-weight="bold">What reaches the browser?</text>
+<g text-anchor="middle" font-size="19">
+<rect x="176" y="79" width="448" height="58" rx="14" fill="#443824" stroke="#fbd474"/>
+<text x="400" y="115">Are you the author or an accepted friend?</text>
+<path d="M400 137V163H202V210M400 163H598V210" fill="none" stroke="#827994" stroke-width="2"/>
+<circle cx="202" cy="210" r="5" fill="#91e5d4"/><circle cx="598" cy="210" r="5" fill="#c4afff"/>
+<text x="239" y="193" fill="#91e5d4">Yes</text><text x="633" y="193" fill="#c4afff">No</text>
+<rect x="34" y="215" width="336" height="98" rx="12" fill="#173839"/><rect x="430" y="215" width="336" height="98" rx="12" fill="#332a45"/>
+<text x="202" y="253">Feed includes this post.</text><text x="202" y="285">A valid reply can be saved.</text>
+<text x="598" y="253">Feed omits this post.</text><text x="598" y="285">A reply gets a 404.</text></g></svg>

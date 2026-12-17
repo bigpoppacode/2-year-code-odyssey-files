@@ -1,0 +1,83 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, h2, p, span, strong, button, input, form} from '@codecomeup/kofu/view'
+grab {sample, move} from './rules.js'
+
+storageKey = 'ccu.crew.v1'
+names = ['To Do', 'In Progress', 'Done']
+
+blueprint Crew inheritsFrom Komponent
+  state: ->
+    try
+      board = JSON.parse localStorage.getItem(storageKey)
+      {board: board or sample(), note: 'Local board'}
+    catch error
+      {board: sample(), note: 'Could not read storage'}
+
+  save: (board) ->
+    note = 'Saved on this browser'
+    try
+      localStorage.setItem storageKey, JSON.stringify(board)
+    catch error
+      note = 'Storage blocked • changes in memory only'
+    @setState {board, note}
+
+  add: (event) ->
+    event.preventDefault()
+    field = event.target.elements.task
+    title = field.value.trim()
+    return unless title
+    board = @state.board.slice()
+    board[0] = board[0].concat [{id: crypto.randomUUID(), title}]
+    field.value = ''
+    @save board
+
+  drop: (event, lane, before) ->
+    event.preventDefault()
+    event.stopPropagation()
+    id = event.dataTransfer.getData 'text/plain'
+    @save move(@state.board, id, lane, before)
+
+  task: (card, lane, i) ->
+    column = @state.board[lane]
+    shift = (to, j) =>
+      anchor = (column[j] or {}).id
+      @save move(@state.board, card.id, to, anchor)
+    arrow = (symbol, label, disabled, to, j) ->
+      button {disabled, 'aria-label': "#{label} #{card.title}", onclick: -> shift to, j}, symbol
+    attrs =
+      key: card.id
+      draggable: 'true'
+      ondragstart: (e) -> e.dataTransfer.setData 'text/plain', card.id
+      ondrop: (e) => @drop e, lane, card.id
+    div '.card.task', attrs, =>
+      strong card.title
+      div '.actions', =>
+        arrow '←', 'Left', lane is 0, lane - 1
+        arrow '↑', 'Up', i is 0, lane, i - 1
+        arrow '↓', 'Down', i is column.length - 1, lane, i + 2
+        arrow '→', 'Right', lane is 2, lane + 1
+
+  present: ->
+    main =>
+      header =>
+        span 'Code Come Up  /  13'
+        span @state.note
+      div '.row', =>
+        h1 'Crew Board'
+        button {onclick: => @save sample()}, 'Sample board'
+      form {onsubmit: (e) => @add e}, =>
+        input {name: 'task', 'aria-label': 'Task', placeholder: 'New production task', maxlength: 100}
+        button '.primary', 'Add card'
+      div '.lanes', =>
+        @state.board.forEach (column, lane) =>
+          attrs =
+            ondragover: (e) -> e.preventDefault()
+            ondrop: (e) => @drop e, lane
+          div '.lane', attrs, =>
+            div '.row', =>
+              h2 names[lane]
+              span '.tag', String column.length
+            column.forEach (card, i) => @task card, lane, i
+      p '.hint', 'Drop onto a card to insert before it, or below to append. Arrows also move cards. Sample board replaces all tasks.'
+
+mount Crew, document.querySelector('#app')

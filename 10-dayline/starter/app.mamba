@@ -1,0 +1,8 @@
+grab {application} from '@codecomeup/wardell'
+
+createApp = ->
+  app = application host: '127.0.0.1', port: 4435
+  app.frontend 'public', fallback: 'index.html'
+  app
+
+share createApp

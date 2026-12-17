@@ -1,0 +1,5 @@
+grab assert from 'node:assert/strict'
+grab {readFileSync} from 'node:fs'
+shell = readFileSync 'public/index.html', 'utf8'
+assert.ok shell.includes('id="app"')
+present 'Mount point ready.'

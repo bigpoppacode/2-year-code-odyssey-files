@@ -1,0 +1,74 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, h2, p, span, button, input} from '@codecomeup/kofu/view'
+grab {line, fresh, edit, stats} from './rules.js'
+
+blueprint Speed inheritsFrom Komponent
+  state: -> {run: fresh(), now: 0, history: []}
+
+  type: (event) ->
+    now = performance.now()
+    old = @state.run
+    run = edit old, event.target.value, now
+    event.target.value = run.text if event.target.value isnt run.text
+    return if old is run
+    history = @state.history
+    if old.start < 0
+      tick = => @setState {now: performance.now()}
+      @clock = setInterval tick, 100
+    if run.end >= 0
+      clearInterval @clock
+      history = [stats(run, now)].concat history
+    @setState {run, now, history}
+
+  again: ->
+    clearInterval @clock
+    @setState {run: fresh(), now: 0}
+    setTimeout (-> document.querySelector('input').focus()), 0
+
+  readings: (values) ->
+    div '.score', =>
+      span "#{values.seconds}s"
+      span "#{values.wpm} WPM"
+      span "#{values.accuracy}%"
+
+  present: ->
+    run = @state.run
+    note = 'Waiting for first character'
+    note = 'Clock running' if run.start >= 0
+    note = 'Complete' if run.end >= 0
+    main =>
+      header =>
+        span 'Code Come Up  /  17'
+        span 'Typing test'
+      div '.row', =>
+        h1 'Speed Copy'
+        button '.primary', {onclick: => @again()}, 'Run again'
+      div '.card', =>
+        div '.row', =>
+          span '.tag', note
+          span '.tag', 'Time / speed / accuracy'
+        div '.stat', => @readings stats(run, @state.now)
+        div '.quote', =>
+          line.split('').forEach (letter, i) ->
+            mark = ''
+            if i < run.text.length
+              mark = if run.text[i] is letter then 'good' otherwise 'bad'
+            span {className: mark}, letter
+
+        input {
+          value: run.text
+          disabled: run.end >= 0
+          'aria-label': 'Copy the line'
+          placeholder: 'Type the line here'
+          spellcheck: 'false'
+          autocomplete: 'off'
+          onpaste: (e) -> e.preventDefault()
+          oninput: (e) => @type e
+        }
+        p '.hint', 'Type at the end. Backspace to fix mistakes. Each wrong letter counts.'
+      h2 'Attempts · newest first'
+      if @state.history.length is 0
+        p 'Finish the line to record your first attempt.'
+      @state.history.forEach (entry) => @readings entry
+
+mount Speed, document.querySelector('#app')

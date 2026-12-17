@@ -1,0 +1,54 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  fold: (id) ->
+    closed = @state.closed or []
+    if closed.includes id
+      @setState {closed:closed.filter((item) -> item isnt id)}
+    otherwise
+      @setState {closed:closed.concat(id)}
+
+  thread: (post, posts) ->
+    id = post.id
+    closed = (@state.closed or []).includes id
+    children = posts.filter (item) -> item.parent is id
+    div '.branch', {key:id}, =>
+      p '.tag', "#{post.by} / post #{id} / parent #{post.parent}"
+      strong post.text
+      div '.row', =>
+        @act "▲ #{post.voters.length}", 'vote', {id}
+        if children.length
+          button '.soft', {onclick: => @fold id}, if closed then 'Expand' otherwise 'Collapse'
+      unless closed
+        forEvery child in children
+          @thread child, posts
+        if post.depth < 5
+          @compose "Reply to #{id}", 'write', (=>
+            @field "Reply under #{id}", 'text', {maxlength:220}
+          ), {club:post.club, parent:id}
+
+  screen: (data, me, route) ->
+    div '.card', =>
+      @compose 'Create community', 'create', =>
+        @field 'Community name', 'name', {maxlength:32}
+      div '.row', =>
+        forEvery group in data.groups
+          @link group.name, group.id + '/new'
+    if data.active
+      club = data.active.id
+      div '.card', =>
+        h2 data.active.name
+        @compose 'Start discussion', 'write', (=>
+          @field 'Discussion', 'text', {maxlength:220}
+        ), {club, parent:'root'}
+        div '.row', =>
+          @link 'Newest', club + '/new'
+          @link 'Most upvoted', club + '/top'
+          strong if data.sort is 'top' then 'By votes' otherwise 'By time'
+      forEvery post in data.posts
+        if post.parent is 'root'
+          div '.card', {key:post.id}, => @thread post, data.posts
+
+mount Lesson, document.querySelector('#app')

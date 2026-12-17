@@ -1,0 +1,22 @@
+grab assert from 'node:assert/strict'
+grab {cells, begin, near, count, flag, reveal} from './src/rules.mamba'
+
+assert.deepEqual near(0), [1,7,8]
+assert.deepEqual near(6), [5,12,13]
+start = begin no
+wave = reveal start, 0
+assert.equal wave.open.includes(2), yes
+assert.equal count(wave, 2), 1
+assert.equal wave.open.includes(3), no
+guard = flag start, 1
+assert.equal reveal(guard, 1), guard
+assert.equal reveal(guard, 0).open.includes(1), no
+assert.equal reveal(start, 4).result, 'Mine hit'
+game = start
+forEvery i in cells
+  game = reveal game, i unless game.mines.includes i
+assert.equal game.result, 'Field cleared'
+assert.equal game.open.length, 40
+assert.equal reveal(game, 4), game
+assert.equal (make Set begin(yes).mines).size, 9
+present 'Borders, wave, flags and both endings passed.'

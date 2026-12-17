@@ -1,0 +1,101 @@
+grab QRCode from 'qrcode'
+grab jsQR from 'jsqr'
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, span, strong, h2, p, a, form, label, input, button, img} from '@codecomeup/kofu/view'
+
+request = (path, data, headers = {}) ->
+  options = {headers}
+  if data
+    options.method = 'POST'
+    if data instanceof File
+      headers['Content-Type'] = 'application/octet-stream'
+      options.body = data
+    otherwise
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify data
+  response = waitForIt fetch "/api/#{path}", options
+  result = waitForIt response.json()
+  panic make Error(result.msg or 'Request failed.') unless response.ok
+  result
+
+decode = (file) ->
+  if file.size > 2000000 or file.type isnt 'image/png'
+    panic make Error 'Choose a PNG under 2 MB.'
+  picture = waitForIt createImageBitmap file
+  canvas = document.createElement 'canvas'
+  canvas.width = picture.width
+  canvas.height = picture.height
+  brush = canvas.getContext '2d'
+  brush.drawImage picture, 0, 0
+  picture.close()
+  pixels = brush.getImageData 0, 0, canvas.width, canvas.height
+  found = jsQR pixels.data, canvas.width, canvas.height
+  unless found and /^[0-9a-f]{32}$/.test(found.data)
+    panic make Error 'No practice QR found. Include the white margin.'
+  found.data
+
+blueprint Theater inheritsFrom Komponent
+  state: -> {open:[], image:'', seat:'', note:'Pick a seat or scan a ticket.', busy:no}
+
+  refresh: =>
+    attempt
+      chart = waitForIt request 'seats'
+      @setState {open:chart.open}
+    onFail issue
+      @setState {note:issue.message}
+
+  komponentDidMount: -> @refresh()
+
+  reserve: (seat) ->
+    @setState {busy:yes}
+    attempt
+      pass = waitForIt request "reserve/#{seat}", {}
+      image = waitForIt QRCode.toDataURL pass.code, {width:250, margin:4}
+      @setState {image, seat, note:"Reserved #{seat}. Save your ticket now."}
+    onFail issue
+      @setState {note:issue.message}
+    regardless
+      @setState {busy:no}
+      @refresh()
+
+  download: =>
+    link = document.createElement 'a'
+    link.href = @state.image
+    link.download = "ticket-#{@state.seat}.png"
+    link.click()
+
+  scan: (event) =>
+    file = event.target.files[0]
+    return unless file
+    event.target.value = ''
+    @setState {busy:yes, note:'Reading QR…'}
+    attempt
+      code = waitForIt decode file
+      result = waitForIt request 'scan', {code}
+      verdict = if result.admitted then 'Admitted' otherwise 'Already used'
+      stamp = make Date(result.first).toISOString()
+      @setState {note:"#{verdict} · #{result.seat} · First admission #{stamp}"}
+    onFail issue
+      @setState {note:issue.message}
+    regardless
+      @setState {busy:no}
+      @refresh()
+
+  present: ->
+    section =>
+      p '.highlight', {role:'status'}, @state.note
+      div '.row', =>
+        h2 'Open seats'
+        button '.light', {onclick:@refresh}, 'Refresh'
+      div '.buttons', =>
+        @state.open.forEach (seat) =>
+          button {disabled:@state.busy, onclick: => @reserve seat}, seat
+        p 'Sold out' unless @state.open.length
+      if @state.image
+        img {src:@state.image, alt:"Ticket for #{@state.seat}"}
+        button {onclick:@download}, 'Save ticket PNG'
+      label '.card', =>
+        span 'Scan ticket · PNG'
+        input {type:'file', accept:'image/png', disabled:@state.busy, onchange:@scan}
+
+mount Theater, document.querySelector('#app')

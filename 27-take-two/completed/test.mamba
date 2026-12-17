@@ -1,0 +1,9 @@
+grab assert from 'node:assert/strict'
+grab {finish, explain} from './src/rules.mamba'
+
+clip = finish [make Blob(['one']),make Blob([]),make Blob(['two'])]
+assert.equal clip.type, 'video/webm'
+assert.equal (waitForIt clip.text()), 'onetwo'
+assert.throws (-> finish [])
+assert.match explain('NotAllowedError'), /Try again/
+present 'The last chunk survived.'

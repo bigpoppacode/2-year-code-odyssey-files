@@ -1,0 +1,104 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, span, strong, h2, p, a, form, label, input, button, img} from '@codecomeup/kofu/view'
+
+request = (path, data, headers = {}) ->
+  options = {headers}
+  if data
+    options.method = 'POST'
+    if data instanceof File
+      headers['Content-Type'] = 'application/octet-stream'
+      options.body = data
+    otherwise
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify data
+  response = waitForIt fetch "/api/#{path}", options
+  result = waitForIt response.json()
+  panic make Error(result.msg or 'Request failed.') unless response.ok
+  result
+
+stamp = (ms) -> make Date(ms).toISOString()
+
+blueprint Auction inheritsFrom Komponent
+  state: -> {name:'', view:nothing, note:''}
+
+  komponentDidMount: ->
+    @timer = setInterval @sync, 500
+
+  komponentWillUnmount: ->
+    clearInterval @timer
+
+  sync: =>
+    return unless @key and not @waiting
+    @waiting = yes
+    attempt
+      view = waitForIt request 'lot'
+      @setState {view}
+    onFail issue
+      @setState {note:issue.message}
+    regardless
+      @waiting = no
+
+  send: (event) =>
+    event.preventDefault()
+    fields = make FormData event.target
+    path = event.target.id
+    data = {key:@key}
+    if path is 'accounts'
+      data.name = fields.get 'name'
+    else if path is 'list'
+      data.title = fields.get 'title'
+      data.seconds = Number fields.get('seconds')
+    otherwise
+      data.amount = Number fields.get('amount')
+    attempt
+      result = waitForIt request path, data
+      if result.key
+        @key = result.key
+        @setState {name:result.name, note:''}
+      otherwise
+        @setState {note:result.note}
+      @sync()
+    onFail issue
+      @setState {note:issue.message}
+
+  board: (view) ->
+    lot = view.lot
+    h2 lot.title
+    p "Seller · #{lot.seller} / Closes #{stamp(lot.deadline)}"
+    if view.seconds
+      strong '.highlight', "#{view.seconds} seconds left"
+    else if view.winner
+      strong '.highlight', "Winner · #{view.winner.bidder} · #{view.winner.amount} credits"
+    otherwise
+      strong 'Closed without bids'
+    forEvery row in lot.bids
+      div '.card.row', =>
+        strong "#{row.bidder} · #{row.amount}"
+        span stamp(row.received)
+    unless lot.seller is @state.name
+      form {id:'bid', key:'bid', onsubmit:@send}, =>
+        input {name:'amount', type:'number', min:1, max:10000, required:yes, placeholder:'Credits', 'aria-label':'Credits'}
+        button 'Place bid'
+
+  present: ->
+    section =>
+      p {role:'status'}, @state.note
+      unless @state.name
+        form {id:'accounts', key:'accounts', onsubmit:@send}, =>
+          h2 'Create a practice account'
+          input {name:'name', placeholder:'Invented name', 'aria-label':'Name', required:yes}
+          button 'Create account'
+      otherwise
+        span '.eyebrow', "Signed in · #{@state.name}"
+        if @state.view?.lot
+          @board @state.view
+        else if @state.view
+          form {id:'list', key:'list', onsubmit:@send}, =>
+            h2 'List an item or wait for a seller'
+            input {name:'title', placeholder:'Item', 'aria-label':'Item', required:yes}
+            label =>
+              span 'Seconds'
+              input {name:'seconds', type:'number', min:5, max:120, value:30, required:yes}
+            button 'List item'
+
+mount Auction, document.querySelector('#app')

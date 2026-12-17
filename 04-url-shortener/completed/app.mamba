@@ -1,0 +1,12 @@
+grab {application} from '@codecomeup/wardell'
+grab {sqlite} from '@codecomeup/wardell/data'
+grab {Link, routes} from './links.mamba'
+
+createApp = (settings = process.env) ->
+  database = sqlite(settings.LINK_FILE or 'links.sqlite')
+  app = application host: '127.0.0.1', port: Number(settings.LINK_PORT ? 4375), database: database, models: [Link]
+  routes app
+  app.frontend 'public', fallback: 'index.html', except: ['/api', '/go']
+  app
+
+share createApp

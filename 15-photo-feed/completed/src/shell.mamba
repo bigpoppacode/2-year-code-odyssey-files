@@ -1,0 +1,121 @@
+grab {Komponent} from '@codecomeup/kofu'
+grab {main, header, h1, h2, section, div, p, strong, span, form, label, input, button, a, footer} from '@codecomeup/kofu/view'
+
+blueprint Shell inheritsFrom Komponent
+  state: -> {desk: nothing, route: '', note: '', busy: no}
+
+  komponentDidMount: ->
+    @token = sessionStorage.getItem 'cast'
+    window.addEventListener 'hashchange', @refresh
+    @refresh()
+
+  komponentWillUnmount: ->
+    window.removeEventListener 'hashchange', @refresh
+    clearInterval @timer
+
+  request: (path, data) ->
+    headers = {authorization: "Bearer #{@token}"}
+    options = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      options.method = 'POST'
+      options.body = JSON.stringify data
+    response = waitForIt fetch "/api/#{path}", options
+    if response.status is 401
+      @token = nothing
+      sessionStorage.removeItem 'cast'
+      @setState {desk: nothing}
+    result = waitForIt response.json()
+    panic make Error(result.msg or 'Please try again.') unless response.ok
+    result
+
+  refresh: => @sync()
+  sync: (path, data, field) ->
+    return if @writing or (not @token and not path)
+    current = @ticket = (@ticket or 0) + 1
+    saved = no
+    if path
+      @writing = yes
+      @setState {busy: yes, note: ''}
+    attempt
+      if path
+        result = waitForIt @request path, data
+        if result.token
+          @token = result.token
+          sessionStorage.setItem 'cast', @token
+        field.reset() if field
+        saved = yes
+        @setState {note: result.message or ''}
+      route = location.hash.slice 1
+      desk = waitForIt @request "desk?page=#{encodeURIComponent(route)}"
+      if current is @ticket
+        @setState {desk, route}
+        @setState {note: ''} if @state.note is 'Offline. Reconnect and refresh.'
+    onFail issue
+      if current is @ticket
+        note = if saved then 'Saved. Refresh to see the change.' otherwise issue.message
+        note = 'Offline. Reconnect and refresh.' unless navigator.onLine or saved
+        @setState {note}
+    regardless
+      if path
+        @writing = no
+        @setState {busy: no}
+        @refresh() if location.hash.slice(1) isnt @state.route and saved
+
+  send: (action, data, field) -> @sync "edit/#{action}", data, field
+
+  act: (title, action, data = {}) ->
+    button {disabled:@state.busy, onclick: => @send action, data}, title
+
+  link: (title, path) ->
+    a {href: "##{path}"}, title
+
+  field: (title, name, attrs = {}) ->
+    label =>
+      span title
+      input Object.assign({name, required:yes, maxlength:100}, attrs)
+
+  compose: (title, action, draw, hidden = {}) ->
+    save = (event) =>
+      event.preventDefault()
+      fields = Object.fromEntries make FormData(event.target)
+      @send action, Object.assign(fields, hidden), event.target
+    form {onsubmit:save}, =>
+      draw()
+      button {disabled:@state.busy}, title
+
+  choice: (name) ->
+    button {disabled:@state.busy, onclick: => @sync 'enter', {name}}, name
+
+  present: ->
+    desk = @state.desk
+    busy = @state.busy
+    note = @state.note
+    route = @state.route
+    main =>
+      header =>
+        div =>
+          p '.tag', 'CODE COME UP   /   15'
+          h1 'Color Roll'
+        if desk
+          div '.row', =>
+            strong desk.me
+            button '.soft', {onclick:@refresh, disabled:busy}, 'Refresh'
+            button '.soft', {disabled:busy, onclick: ->
+              sessionStorage.removeItem 'cast'
+              location.reload()
+            }, 'Switch'
+      p '.note', {role:'status'}, if busy then 'Saving…' otherwise note
+      if desk
+        section {key:route}, => @screen desk.data, desk.me, route
+      otherwise
+        div '.card', =>
+          h2 'What belongs on your roll?'
+          p 'Choose a fictional player. Each tab can play a different part.'
+          div '.row', =>
+            @choice 'Ren'
+            @choice 'Kai'
+            @choice 'Sol'
+      footer 'Local demo   /   Fictional data only'
+
+share Shell

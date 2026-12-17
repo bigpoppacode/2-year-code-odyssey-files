@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 332">
+<rect width="680" height="332" fill="#15151d"/>
+<g font-family="system-ui,sans-serif" fill="#fff6e3">
+<text x="26" y="42" font-size="25" font-weight="700">Why ask for six dates to show five?</text>
+<text x="26" y="77" fill="#d9d7e0" font-size="17">The first daily entry belongs to today in the selected city.</text>
+<rect x="117" y="106" width="76" height="141" fill="#22222b" rx="10"/>
+<rect x="201" y="106" width="451" height="141" fill="#292633" rx="10"/>
+<rect x="206" y="109" width="78" height="135" stroke="#ffda76" fill="#433728" rx="10"/>
+<g font-size="17" font-family="monospace">
+<text x="25" y="136">Index</text><text x="25" y="167">Jan</text>
+<text x="25" y="198" fill="#90e6d6">Low °C</text><text x="25" y="229" fill="#ffda76">High °C</text>
+<g text-anchor="middle"><text y="136"><tspan x="155">0</tspan><tspan x="245">1</tspan><tspan x="335">2</tspan><tspan x="425">3</tspan><tspan x="515">4</tspan><tspan x="605">5</tspan></text>
+<text y="167"><tspan x="155">6</tspan><tspan x="245">7</tspan><tspan x="335">8</tspan><tspan x="425">9</tspan><tspan x="515">10</tspan><tspan x="605">11</tspan></text>
+<text y="198" fill="#90e6d6"><tspan x="155">−4</tspan><tspan x="245">−3</tspan><tspan x="335">−6</tspan><tspan x="425">0</tspan><tspan x="515">−1</tspan><tspan x="605">2</tspan></text>
+<text y="229" fill="#ffda76"><tspan x="155">4</tspan><tspan x="245">5</tspan><tspan x="335">1</tspan><tspan x="425">8</tspan><tspan x="515">6</tspan><tspan x="605">10</tspan></text></g></g>
+<path d="M205 259v9h443v-9" fill="none" stroke="#90e6d6"/>
+<text x="155" y="298" text-anchor="middle" font-size="16" fill="#c6c4d0">Skip</text><text x="426" y="298" text-anchor="middle" font-size="16" fill="#90e6d6">One column becomes one forecast row.</text></g></svg>

@@ -1,0 +1,11 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  screen: (data, me, route) ->
+    div '.card', =>
+      h2 "Welcome, #{me}."
+      p 'The server is connected. Follow the lesson to fill this screen.'
+
+mount Lesson, document.querySelector('#app')

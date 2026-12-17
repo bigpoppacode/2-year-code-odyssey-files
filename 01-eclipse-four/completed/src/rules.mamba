@@ -1,0 +1,52 @@
+# Index 0 is the top left. Index 47 is the bottom right.
+width = 8
+height = 6
+
+fresh = ->
+  cells: Array(width * height).fill 0
+  turn: 1
+  won: []
+  draw: no
+  last: -1
+
+landing = (cells, col) ->
+  return -1 unless Number.isInteger(col) and 0 <= col < width
+  slot = (height - 1) * width + col
+  while slot >= 0
+    return slot if cells[slot] is 0
+    slot -= width
+  -1
+
+# Walk away from the new piece until the color changes or we hit an edge.
+ray = (cells, slot, dr, dc) ->
+  row = Math.floor(slot / width) + dr
+  col = slot % width + dc
+  hits = []
+  while 0 <= row < height and 0 <= col < width
+    index = row * width + col
+    break unless cells[index] is cells[slot]
+    hits.push index
+    row += dr
+    col += dc
+  hits
+
+winningLine = (cells, slot) ->
+  forEvery [dr, dc] in [[0, 1], [1, 0], [1, 1], [1, -1]]
+    before = ray cells, slot, -dr, -dc
+    after = ray cells, slot, dr, dc
+    run = before.reverse().concat [slot], after
+    return run if run.length >= 4
+  []
+
+play = (game, col) ->
+  return game if game.draw or game.won.length
+  slot = landing game.cells, col
+  return game if slot < 0
+  cells = game.cells.slice()
+  cells[slot] = game.turn
+  won = winningLine cells, slot
+  draw = won.length is 0 and not cells.includes(0)
+  turn = if won.length or draw then game.turn otherwise 3 - game.turn
+  {cells, turn, won, draw, last: slot}
+
+share {width, height, fresh, landing, winningLine, play}

@@ -1,0 +1,31 @@
+grab {problem} from '@codecomeup/wardell'
+tracks = ['Sunrise','Midnight']
+code = 'BEAT'
+seed = -> {votes:[], closed:no}
+
+view = (db, me, route) ->
+  return {join:yes} unless me is 'Ren' or route is code
+  total = db.votes.length
+  voted = db.votes.some (vote) -> vote.by is me
+  bars = tracks.map (name) ->
+    count = db.votes.filter((vote) -> vote.track is name).length
+    percent = if total then Math.round(count * 100 / total) otherwise 0
+    {name, count, percent}
+  {code, total, voted, bars, closed:db.closed}
+
+edit = (db, me, action, take) ->
+  if action is 'close'
+    panic problem 403, 'Host only.' unless me is 'Ren'
+    db.closed = yes
+    return 'Final tally locked.'
+  if action is 'vote'
+    panic problem 404, 'Wrong room.' unless take('code') is code
+    panic problem 409, 'Poll closed.' if db.closed
+    panic problem 409, 'You voted already.' if db.votes.some((vote) -> vote.by is me)
+    track = take 'track'
+    panic problem 400, 'Choose a song.' unless track in tracks
+    db.votes.push {by:me, track}
+    return 'Your vote counted.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

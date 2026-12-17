@@ -1,0 +1,70 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, h2, p, strong, span, input, form, label, button} from '@codecomeup/kofu/view'
+grab {fresh, money, total, balance, addLine, pay} from './rules.js'
+
+key = 'ink-ledger-v1'
+field = (name) ->
+  label =>
+    span name
+    input {name, required:yes, maxlength:48}
+
+blueprint Ledger inheritsFrom Komponent
+  state: ->
+    attempt
+      return {bill:JSON.parse(localStorage.getItem(key)) or fresh(), note:''}
+    onFail
+      {bill:fresh(), note:'Check local storage access.'}
+
+  save: (next) ->
+    attempt
+      bill = next @state.bill
+      localStorage.setItem key, JSON.stringify(bill)
+      @setState {bill, note:'Draft saved on this device.'}
+    onFail issue
+      @setState {note:issue.message}
+
+  submit: (event) =>
+    event.preventDefault()
+    data = make FormData event.target
+    @save (bill) ->
+      if data.has 'Client'
+        client = data.get('Client').trim()
+        panic make Error 'Enter a client.' unless client
+        return Object.assign {}, bill, {client}
+      if data.has 'Payment'
+        return pay bill, data.get('Payment')
+      addLine bill, data.get('Work'), Number(data.get('Hours')), data.get('Rate')
+
+  present: ->
+    bill = @state.bill
+    section =>
+      div '.controls.stack', =>
+        unless bill.client
+          form {onsubmit:@submit}, =>
+            field 'Client'
+            button 'Save client'
+        if bill.client
+          form {onsubmit:@submit}, =>
+            div '.grid', =>
+              field 'Work'
+              field 'Hours'
+              field 'Rate'
+            button 'Add line'
+          form {onsubmit:@submit}, =>
+            field 'Payment'
+            button 'Record payment'
+        p {role:'status'}, @state.note
+      h2 "Invoice · #{bill.client or 'No client yet'}"
+      forEvery line in bill.lines
+        div '.row', =>
+          span line.task
+          span "#{line.hours} h × #{money(line.rate)}"
+          strong money(line.hours * line.rate)
+      p "Billed   #{money(total(bill))}"
+      p "Paid   #{money(bill.paid)}"
+      strong '.highlight', "Balance due   #{money(balance(bill))}"
+      div '.controls.row', =>
+        button {onclick: -> window.print()}, 'Print invoice'
+        button '.light', {onclick: => @save fresh}, 'New invoice'
+
+mount Ledger, document.querySelector('#app')

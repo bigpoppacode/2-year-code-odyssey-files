@@ -1,0 +1,83 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, p, span, strong, button} from '@codecomeup/kofu/view'
+grab {deal, flip, hide, won} from './game.js'
+
+pause = (ms) -> make Promise (resolve) -> setTimeout resolve, ms
+
+blueprint DoubleTake inheritsFrom Komponent
+  state: -> {round: deal(no), best: 0, note: 'Pick any card.'}
+
+  restart: (mixed) ->
+    @setState {round: deal(mixed), note: 'Pick any card.'}
+
+  # Show each change before waiting for the next one.
+  tap: (id) ->
+    old = @state.round
+    next = flip old, id
+    if next is old
+      if old.up.length is 1 and old.up[0] is id
+        @setState {note: 'Same card. Pick another.'}
+      return
+    best = @state.best
+    note = 'Find its twin.'
+    if won next
+      note = "All six pairs in #{next.turns} turns!"
+      if next.mixed and (best is 0 or next.turns < best)
+        best = next.turns
+    else if next.up.length is 0
+      note = 'A pair! Keep going.'
+    else if next.up.length is 2
+      note = 'Miss. Remember these two.'
+    @setState {round: next, note, best}
+
+    # A new deal can arrive during this pause.
+    if next.up.length is 2
+      waitForIt pause 1200
+      if @state.round is next
+        @setState {round: hide(next), note: 'Try another pair.'}
+
+  # Say where a card is. Reveal its face only when visible.
+  tile: (card, position, round) ->
+    found = round.found.includes card.id
+    visible = found or round.up.includes(card.id)
+    face = if visible then card.face otherwise 'Hidden'
+    marker = if found then ' found' otherwise ''
+    attrs =
+      className: "tile #{face}#{marker}"
+      'aria-label': "Card #{position}, #{face}#{marker}"
+      disabled: found or round.up.length is 2
+      onclick: => @tap card.id
+    button attrs, =>
+      span '.number', String position
+      span {className: 'shape', 'aria-hidden': 'true'}
+      if visible
+        span '.caption', face
+      if found
+        span '.tick', '✓'
+
+  # Read the board in the same order a player sees it.
+  stat: (label, value) ->
+    div =>
+      span label
+      strong String value
+
+  present: ->
+    round = @state.round
+    main =>
+      header =>
+        span 'CODE COME UP  /  11'
+        span 'MEMORY GAME'
+      h1 'Double Take'
+      div '.stats', =>
+        @stat 'Pairs', "#{round.found.length / 2} / 6"
+        @stat 'Turns', round.turns
+        @stat 'Shuffle best', @state.best or '—'
+      p '.status', {role: 'status'}, @state.note
+      div '.board', =>
+        round.cards.forEach (card, i) => @tile card, i + 1, round
+      div '.actions', =>
+        button {'aria-pressed': not round.mixed, onclick: => @restart no}, 'Practice'
+        button {'aria-pressed': round.mixed, onclick: => @restart yes}, 'Shuffle'
+      p '.hint', 'Practice repeats the layout. Shuffle deals again.'
+
+mount DoubleTake, document.querySelector('#app')

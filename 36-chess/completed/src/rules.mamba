@@ -1,0 +1,30 @@
+grab {Chess} from 'chess.js'
+
+squares = Array.from {length: 64}, (value, i) ->
+  'abcdefgh'[i % 8] + String(8 - Math.floor(i / 8))
+
+start = (fen) -> if fen then make Chess(fen) otherwise make Chess()
+
+options = (game, square) ->
+  return [] if not square or game.isGameOver()
+  game.moves {square, verbose: yes}
+
+play = (game, from, to, promotion = 'q') ->
+  valid = options(game, from).some (move) ->
+    move.to is to and (not move.promotion or move.promotion is promotion)
+  return no unless valid
+  game.move {from, to, promotion}
+  yes
+
+status = (game) ->
+  white = game.turn() is 'w'
+  side = if white then 'White' otherwise 'Black'
+  if game.isCheckmate()
+    winner = if white then 'Black' otherwise 'White'
+    return "Checkmate • #{winner} wins"
+  return 'Draw • stalemate' if game.isStalemate()
+  return 'Draw • repetition' if game.isThreefoldRepetition()
+  return 'Draw' if game.isDraw()
+  if game.isCheck() then "#{side} in check" otherwise "#{side} to play"
+
+share {squares, start, options, play, status}

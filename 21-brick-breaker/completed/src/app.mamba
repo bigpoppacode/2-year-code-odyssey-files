@@ -1,0 +1,64 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, p, span, button} from '@codecomeup/kofu/view'
+grab {setup, aim, serve, step} from './rules.js'
+
+blueprint Arcade inheritsFrom Komponent
+  state: -> {game: setup(no)}
+
+  komponentGenesis: ->
+    window.addEventListener 'keydown', (e) =>
+      if e.key is 'ArrowLeft' or e.key is 'ArrowRight'
+        e.preventDefault()
+        delta = if e.key is 'ArrowLeft' then -18 otherwise 18
+        @move @state.game.bat + delta
+
+  move: (x) -> @setState {game: aim(@state.game, x)}
+
+  reset: (drill) ->
+    clearInterval @clock
+    @setState {game: setup(drill)}
+
+  startClock: ->
+    clearInterval @clock
+    tick = =>
+      old = @state.game
+      game = step old
+      @setState {game}
+      clearInterval @clock unless game.live
+    @clock = setInterval tick, 16
+
+  launch: ->
+    @setState {game: serve(@state.game)}
+    @startClock() if @state.game.live
+
+  shape: (name, x, y, w, h) ->
+    style = "left:#{x / 3.6}%;top:#{y / 3}%;width:#{w / 3.6}%;height:#{h / 3}%"
+    span {className: name, style}
+
+  present: ->
+    g = @state.game
+    point = (event) =>
+      box = event.target.closest('.court').getBoundingClientRect()
+      @move (event.clientX - box.left) * 360 / box.width
+    main =>
+      header =>
+        span 'Code Come Up  /  21'
+        span "Lives #{g.lives}  /  Hits #{g.hits}"
+      div '.row', =>
+        h1 'Afterglow'
+        p '.status', {role: 'status'}, g.note
+      div '.court', {onpointermove: point, onpointerdown: point}, =>
+        g.bricks.forEach (b) =>
+          color = Math.floor(b.y / 24) % 3
+          @shape "brick b#{color}", b.x, b.y, 56, 16
+        @shape 'bat', g.bat - 36, 270, 72, 9
+        @shape 'ball', g.x - 5, g.y - 5, 10, 10
+
+      div '.actions', =>
+        locked = g.live or not g.lives or not g.bricks.length
+        button '.primary', {disabled: locked, onclick: => @launch()}, 'Launch'
+        button {onclick: => @reset no}, 'Full wall'
+        button {onclick: => @reset yes}, 'Two-brick drill'
+      p '.hint', 'Move inside the court or press ← →. Catch the ball near an edge to steer it.'
+
+mount Arcade, document.querySelector('#app')

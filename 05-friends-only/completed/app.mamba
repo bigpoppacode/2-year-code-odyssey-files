@@ -1,0 +1,37 @@
+grab {randomBytes} from 'node:crypto'
+grab {application, router} from '@codecomeup/wardell'
+grab {bearer} from '@codecomeup/wardell/auth'
+grab {sqlite} from '@codecomeup/wardell/data'
+grab {Member, Bond, Post, Comment} from './models.mamba'
+grab {account, invite, accept} from './members.mamba'
+grab {board, publish, comment} from './feed.mamba'
+
+createApp = (settings = process.env) ->
+  key = randomBytes(32).toString 'hex'
+  auth = bearer {account: Member, key, lifetime: '1h', fields: ['_id', 'name']}
+  app = application
+    host: '127.0.0.1'
+    port: Number(settings.SOCIAL_PORT ? 4385)
+    database: sqlite(settings.SOCIAL_FILE or 'friends.sqlite')
+    models: [Member, Bond, Post, Comment]
+    auth: auth
+    authThrottle: ['/api/register', '/api/login']
+
+  app.use (req, res, next) ->
+    res.set 'Cache-Control', 'no-store'
+    next()
+
+  api = router '/api'
+  api.post '/register', account(yes)
+  api.post '/login', account(no)
+  api.authenticated ->
+    api.get '/board', board
+    api.post '/invite/:name', invite
+    api.post '/accept/:name', accept
+    api.post '/posts', publish
+    api.post '/posts/:id/comments', comment
+  app.mount api
+  app.frontend 'public', fallback: 'index.html'
+  app
+
+share createApp

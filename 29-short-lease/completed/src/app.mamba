@@ -1,0 +1,63 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, span, strong, h2, p, a, form, label, input, button, img} from '@codecomeup/kofu/view'
+
+request = (path, data, headers = {}) ->
+  options = {headers}
+  if data
+    options.method = 'POST'
+    if data instanceof File
+      headers['Content-Type'] = 'application/octet-stream'
+      options.body = data
+    otherwise
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify data
+  response = waitForIt fetch "/api/#{path}", options
+  result = waitForIt response.json()
+  panic make Error(result.msg or 'Request failed.') unless response.ok
+  result
+
+blueprint Lease inheritsFrom Komponent
+  state: -> {link:nothing, note:'Share a practice file on this machine.', busy:no}
+
+  upload: (event) =>
+    event.preventDefault()
+    data = make FormData event.target
+    @setState {busy:yes}
+    attempt
+      link = waitForIt request "files/#{data.get('seconds')}", data.get('file')
+      @setState {link, note:'Copy the link address. Keep this owner tab open.'}
+    onFail issue
+      @setState {note:issue.message}
+    regardless
+      @setState {busy:no}
+
+  revoke: =>
+    link = @state.link
+    @setState {busy:yes}
+    attempt
+      waitForIt request "revoke/#{link.id}", {owner:link.owner}
+      @setState {link:nothing, note:'Link revoked. Previously downloaded copies still exist.'}
+    onFail issue
+      @setState {note:issue.message}
+    regardless
+      @setState {busy:no}
+
+  present: ->
+    link = @state.link
+    section =>
+      p '.highlight', {role:'status'}, @state.note
+      if link
+        a {href:"/api/download/#{link.id}"}, 'Download practice file'
+        p "Expires at #{make Date(link.untilMs).toLocaleTimeString()}"
+        button {onclick:@revoke, disabled:@state.busy}, 'Revoke link'
+      otherwise
+        form {onsubmit:@upload}, =>
+          label =>
+            span 'File'
+            input {type:'file', name:'file', required:yes}
+          label =>
+            span 'Lifetime in seconds'
+            input {type:'number', name:'seconds', min:5, max:600, value:60, required:yes}
+          button {disabled:@state.busy}, 'Upload'
+
+mount Lease, document.querySelector('#app')

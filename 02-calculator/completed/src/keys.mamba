@@ -1,0 +1,71 @@
+fresh = ->
+  text: '0'
+  left: ''
+  op: ''
+  phase: 'typing'
+  line: ''
+
+# Until an operator arrives, "12." and "12" are different entries.
+edit = (text, key) ->
+  if key is 'Backspace'
+    shorter = text.slice 0, -1
+    return '0' if shorter in ['', '-']
+    return shorter
+  if key is '.'
+    return text if text.includes '.'
+    return text + '.'
+  return text if text.replace('-', '').replace('.', '').length >= 10
+  return key if text is '0'
+  return '-' + key if text is '-0'
+  text + key
+
+# Each calculation has exactly two inputs and one operation.
+solve = (left, op, right) ->
+  a = Number left
+  b = Number right
+  return 'Divide by zero' if op is '/' and b is 0
+  value = a + b
+  value = a - b if op is '-'
+  value = a * b if op is '*'
+  value = a / b if op is '/'
+  return 'Out of range' unless Number.isFinite value
+  String Number(value.toPrecision(10))
+
+symbol = (key) ->
+  return '×' if key is '*'
+  return '÷' if key is '/'
+  return '−' if key is '-'
+  key
+
+# One key goes in. A complete description of the display comes out.
+press = (state, key) ->
+  return fresh() if key is 'Escape'
+  {text, left, op, phase, line} = state
+  if /^[0-9.]$/.test key
+    return press(fresh(), key) if phase in ['answer', 'error']
+    text = '0' if phase is 'waiting'
+    return {text: edit(text, key), left, op, phase: 'typing', line}
+  if key is 'Backspace'
+    return state if phase is 'waiting'
+    return fresh() unless phase is 'typing'
+    return {text: edit(text, key), left, op, phase, line}
+  return state if phase is 'error'
+  if key is '±'
+    return state if phase is 'waiting' or Number(text) is 0
+    text = if text.startsWith('-') then text.slice(1) otherwise '-' + text
+    line = '' if phase is 'answer'
+    return {text, left, op, phase, line}
+
+  return state unless key in ['+', '-', '*', '/', '=']
+  ready = op isnt '' and phase is 'typing'
+  return state if key is '=' and not ready
+  if ready
+    line = "#{left} #{symbol(op)} #{text} ="
+    text = solve left, op, text
+    if text in ['Divide by zero', 'Out of range']
+      return {text, left: '', op: '', phase: 'error', line}
+    if key is '='
+      return {text, left: '', op: '', phase: 'answer', line}
+  {text, left: text, op: key, phase: 'waiting', line: "#{text} #{symbol(key)}"}
+
+share {fresh, edit, solve, symbol, press}

@@ -1,0 +1,20 @@
+{
+  "name": "double-take",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "mamba --strict test.mamba",
+    "build": "mamba --strict -c --esm src/game.mamba src/app.mamba -o build && esbuild build/app.js --bundle --minify --outfile=public/app.js",
+    "start": "esbuild --servedir=public --serve=127.0.0.1:4445"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@codecomeup/kofu": "2.0.4",
+    "esbuild": "0.25.12",
+    "mambascript": "2.0.4"
+  }
+}

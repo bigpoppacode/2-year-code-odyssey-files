@@ -1,0 +1,40 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+clock = {ms:1000}
+app = createApp {port:0}, (-> clock.ms)
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api/"
+  send = (path, data, status = 200, headers = {}) ->
+    options = {headers}
+    if data
+      options.method = 'POST'
+      if Buffer.isBuffer data
+        headers['Content-Type'] = 'application/octet-stream'
+        options.body = data
+      otherwise
+        headers['Content-Type'] = 'application/json'
+        options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  bytes = Buffer.from 'kite'
+  first = waitForIt send 'files/60', bytes
+  path = "download/#{first.id}"
+  response = waitForIt fetch root + path
+  assert.equal (waitForIt response.text()), 'kite'
+  waitForIt send "revoke/#{first.id}", {owner:first.id}, 403
+  waitForIt send "revoke/#{first.id}", {owner:first.owner}
+  gone = waitForIt send path, nothing, 410
+  assert.match gone.msg, /revoked/
+  second = waitForIt send 'files/5', bytes
+  clock.ms = second.untilMs
+  late = waitForIt send "download/#{second.id}", nothing, 410
+  assert.match late.msg, /expired/
+  waitForIt send 'files/0', bytes, 400
+  present 'Revocation and expiry stop new downloads.'
+regardless
+  waitForIt app.stop()

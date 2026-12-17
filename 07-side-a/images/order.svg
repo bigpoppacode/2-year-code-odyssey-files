@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 391" fill="#192e38" font-family="system-ui,sans-serif">
+<title>Window Seat moves from position two to position one while Late Checkout stays at 1:30</title>
+<rect width="840" height="391" rx="18" fill="#ede7d5"/>
+<text x="40" y="44" font-size="16" font-family="monospace" letter-spacing="2">SIDE A   /   QUEUE</text>
+<text x="40" y="99" font-weight="700" font-size="33">Move the song. Keep your place.</text>
+<g font-weight="700" font-size="17" letter-spacing="1"><text x="41" y="150">BEFORE</text><text x="520" y="150">AFTER</text></g>
+<g fill="none" stroke-width="5"><path d="M310 198C429 198 405 286 527 286" stroke="#d25436"/><path d="M310 286C429 286 405 198 527 198" stroke="#ede7d5" stroke-width="14"/><path d="M310 286C429 286 405 198 527 198" stroke="#27877f"/></g>
+<g fill="#ffca64"><rect x="40" y="168" width="282" height="60" rx="9"/><rect x="518" y="256" width="282" height="60" rx="9"/></g>
+<g fill="#fff8e8"><rect x="40" y="256" width="282" height="60" rx="9"/><rect x="518" y="168" width="282" height="60" rx="9"/></g>
+<g font-size="20" font-weight="600"><text x="57" y="205">1   Late Checkout    1:30</text><text x="57" y="293">2   Window Seat</text>
+<text x="535" y="205">1   Window Seat</text><text x="535" y="293">2   Late Checkout    1:30</text></g>
+<text x="420" text-anchor="middle" y="360" font-size="20">The highlighted track is still selected. Its row number changed.</text>
+</svg>

@@ -1,0 +1,43 @@
+grab {problem} from '@codecomeup/wardell'
+people = [{name:'Ren',bio:'31 · Makes tiny ceramic houses'}, {name:'Kai',bio:'29 · Always skips to the bridge'}, {name:'Sol',bio:'34 · Collects train maps'}]
+seed = -> {likes:[], blocks:[], messages:[]}
+
+pair = (db, me, other) ->
+  outward = me + '/' + other
+  inward = other + '/' + me
+  blocked = db.blocks.includes(outward) or db.blocks.includes(inward)
+  liked = db.likes.includes outward
+  matched = not blocked and liked and db.likes.includes(inward)
+  {outward, inward, blocked, liked, matched}
+
+view = (db, me, route) ->
+  profiles = []
+  forEvery person in people
+    if person.name isnt me
+      status = pair db, me, person.name
+      messages = []
+      if status.matched
+        messages = db.messages.filter (item) -> item.direction in [status.outward,status.inward]
+      unless status.blocked
+        profiles.push {person, liked:status.liked, matched:status.matched, messages}
+  {profiles}
+
+edit = (db, me, action, take) ->
+  name = take 'name'
+  unless name isnt me and people.some((person) -> person.name is name)
+    panic problem 400, 'Choose another profile.'
+  status = pair db, me, name
+  panic problem 403, 'Unavailable.' if status.blocked
+  if action is 'like'
+    db.likes.push status.outward unless status.liked
+    return 'Like saved.'
+  if action is 'block'
+    db.blocks.push status.outward
+    return 'Profile hidden. Chat closed.'
+  if action is 'message'
+    panic problem 403, 'A mutual like is required.' unless status.matched
+    db.messages.push {direction:status.outward, by:me, text:take('text')}
+    return 'Message sent.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

@@ -1,0 +1,50 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, div, h1, p, span, button} from '@codecomeup/kofu/view'
+grab {fresh, play, width, height} from './rules.js'
+
+names = ['empty', 'Gold', 'Aqua']
+
+blueprint Match inheritsFrom Komponent
+  state: -> fresh()
+
+  message: ->
+    game = @state
+    return 'Draw. Board full.' if game.draw
+    player = names[game.turn]
+    return "#{player} wins!" if game.won.length
+    "#{player} to play"
+
+  column: (col) ->
+    game = @state
+    blocked = game.draw or game.won.length > 0 or game.cells[col] isnt 0
+    squares = (r * width + col forEvery r in [0...height])
+    contents = squares.map((i) -> names[game.cells[i]]).join ', '
+    attrs =
+      disabled: blocked
+      'aria-label': "Column #{col+1}, top to bottom, #{contents}"
+      onclick: => @setState play(@state, col)
+    button '.lane', attrs, =>
+      span '.number', String(col+1)
+      forEvery i in squares
+        style = "slot #{names[game.cells[i]]}"
+        style += ' win' if i in game.won
+        style += ' last' if i is game.last
+        span {className: style}, ''
+
+  present: ->
+    main =>
+      p '.brand', 'CODE COME UP   /   01'
+      h1 'Eclipse Four'
+      p '.hint', 'Pick a column. Line up four across, down or diagonally.'
+      div '.bar', =>
+        p {role: 'status', className: names[@state.turn]}, @message()
+        button {onclick: => @setState fresh()}, 'New game'
+      div '.board', =>
+        forEvery col in [0...width]
+          @column col
+      div '.legend', =>
+        span '.Gold', '◆ Gold'
+        span 'Two players'
+        span '.Aqua', '● Aqua'
+
+mount Match, document.querySelector('#app')

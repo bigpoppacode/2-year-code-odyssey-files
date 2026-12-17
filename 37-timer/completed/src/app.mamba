@@ -1,0 +1,59 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, p, span, button, input, label, form} from '@codecomeup/kofu/view'
+grab {fresh, lengthOf, read, toggle, format} from './rules.js'
+
+blueprint Bell inheritsFrom Komponent
+  state: -> {timer: fresh(), version: 0}
+
+  komponentGenesis: ->
+    update = =>
+      timer = read @state.timer, Date.now()
+      @setState {timer} unless timer is @state.timer
+    setInterval update, 200
+    document.addEventListener 'visibilitychange', update
+
+  apply: (event) ->
+    event.preventDefault()
+    fields = event.target.elements
+    work = Number fields.work.value
+    rest = Number fields.rest.value
+    timer = Object.assign {}, @state.timer, {work, rest, paused: no, deadline: 0}
+    timer.left = lengthOf(timer) * 1000
+    @setState {timer}
+
+  reset: ->
+    @setState {timer: fresh(), version: @state.version + 1}
+
+  field: (name, title, seconds, disabled) ->
+    label =>
+      span title
+      input {type: 'number', name, placeholder: String(seconds), min: 1, max: 5999, required: yes, disabled}
+
+  present: ->
+    t = @state.timer
+    running = Boolean t.deadline
+    action = if running then 'Pause' otherwise 'Start'
+    action = 'Resume' if t.paused
+    ratio = t.left / (lengthOf(t) * 1000)
+    main =>
+      header =>
+        span 'Code Come Up  /  37'
+        span "Sessions • #{t.count}"
+      div '.row', =>
+        h1 'Session Bell'
+        button {onclick: => @reset()}, 'Reset all'
+      div '.clock', =>
+        span '.tag', t.phase
+        div '.digits', format(t.left)
+        div '.rail', =>
+          div {className: 'fill', style: "width:#{ratio * 100}%"}
+        button '.primary', {onclick: => @setState {timer: toggle(t, Date.now())}}, action
+
+      p '.status', "Work #{format(t.work * 1000)}  /  Break #{format(t.rest * 1000)}"
+      form {key: String(@state.version), onsubmit: (e) => @apply e}, =>
+        @field 'work', 'Work seconds', t.work, running
+        @field 'rest', 'Break seconds', t.rest, running
+        button {disabled: running}, 'Apply lengths'
+      p '.hint', 'Enter both lengths in seconds. Applying restarts this phase. Start the next phase when ready.'
+
+mount Bell, document.querySelector('#app')

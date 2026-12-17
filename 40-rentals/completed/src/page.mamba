@@ -1,0 +1,58 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  dates: (event) =>
+    event.preventDefault()
+    fields = make FormData event.target
+    id = @state.desk.data.home.id
+    location.hash = [id, fields.get('start'), fields.get('finish')].join '/'
+    @refresh()
+
+  price: (home, offer, me) ->
+    return p offer.error if offer.error
+    div '.card', =>
+      p '.tag', "#{offer.start} → #{offer.finish}"
+      h2 "#{offer.nights} × $#{home.rate} = $#{offer.cost}"
+      if offer.available
+        p 'Available'
+        unless home.host is me
+          @act 'Reserve stay', 'book', {id:home.id, start:offer.start, finish:offer.finish}
+      otherwise
+        strong 'Unavailable'
+      p 'Open nights · next 14 days from check-in'
+      div '.days', =>
+        forEvery date in offer.open
+          span date
+
+  screen: (data, me, route) ->
+    div '.split', =>
+      div '.card', =>
+        h2 'List a home'
+        @compose 'List home', 'list', =>
+          @field 'Home name', 'name'
+          @field 'Dollars per night', 'rate', {type:'number',min:1,max:10000}
+        p '.tag', 'Explore homes'
+        forEvery place in data.homes
+          @link place.name, place.id
+      div '.stack', =>
+        if data.home
+          div '.paper', =>
+            p '.tag', "Host · #{data.home.host}"
+            h2 data.home.name
+            p "$#{data.home.rate} per night"
+          form '.card', {onsubmit:@dates}, =>
+            @field 'Check-in', 'start', {type:'date'}
+            @field 'Checkout', 'finish', {type:'date'}
+            button 'Check dates'
+          @price data.home, data.offer, me if data.offer
+        otherwise
+          p 'Select a home to price a stay.'
+        forEvery item in data.mine
+          div '.card', =>
+            p '.tag', 'Your stay'
+            strong "#{item.name} · $#{item.cost}"
+            p "#{item.start} → #{item.finish}"
+
+mount Lesson, document.querySelector('#app')

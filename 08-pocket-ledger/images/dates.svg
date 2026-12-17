@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 402" font-family="system-ui,sans-serif" fill="#fffdf1">
+<title>Moving the twelve-dollar receipt changes February to seven dollars and March to twelve. The two months still total nineteen.</title>
+<rect width="840" height="402" rx="17" fill="#173d36"/>
+<text x="39" y="43" font-family="monospace" letter-spacing="2" font-size="16" fill="#ffcb61">POCKET LEDGER   /   DATES</text>
+<text x="39" y="94" font-size="34" font-weight="700">Follow the lunch across months.</text>
+<g font-size="18" text-anchor="middle"><text x="330" y="143">February</text><text x="635" y="143">March</text></g>
+<g font-weight="bold" font-size="19"><text x="40" y="198">Before</text><text x="40" y="297">After</text></g>
+<g fill="#8cd6c7"><rect x="187" y="163" width="104" height="55" rx="8"/><rect x="187" y="262" width="104" height="55" rx="8"/></g>
+<g fill="#ffcb61"><rect x="295" y="163" width="180" height="55" rx="8"/><rect x="545" y="262" width="180" height="55" rx="8"/></g>
+<path d="M385 219C385 254 635 226 635 256M626 248L635 257L644 248" stroke="#ffcb61" stroke-width="3" fill="none"/>
+<g text-anchor="middle" font-size="21" font-weight="bold" fill="#173d36"><text x="239" y="198">$7</text><text x="239" y="297">$7</text><text x="385" y="198">$12 lunch</text><text x="635" y="297">$12 lunch</text></g>
+<text x="635" y="198" font-size="18" text-anchor="middle">No receipts</text>
+<text x="420" y="370" font-size="22" text-anchor="middle">Coffee and bus fare stay put. The two months still add up to $19.</text>
+</svg>

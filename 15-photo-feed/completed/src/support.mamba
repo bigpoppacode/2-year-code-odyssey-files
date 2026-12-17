@@ -1,0 +1,16 @@
+share thumbnail = (file) ->
+  unless file.type in ['image/png','image/jpeg'] and file.size <= 4000000
+    panic make Error('Choose a small photo.')
+  source = waitForIt createImageBitmap file
+  canvas = document.createElement 'canvas'
+  scale = Math.min 1, 360 / Math.max(source.width, source.height)
+  while scale > 0.00001
+    canvas.width = Math.max 1, Math.round(source.width * scale)
+    canvas.height = Math.max 1, Math.round(source.height * scale)
+    canvas.getContext('2d').drawImage source, 0, 0, canvas.width, canvas.height
+    image = canvas.toDataURL 'image/png'
+    if image.length <= 80000
+      source.close()
+      return image
+    scale *= 0.7
+  panic make Error('Too large.')

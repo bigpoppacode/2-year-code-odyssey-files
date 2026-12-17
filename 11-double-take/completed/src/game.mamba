@@ -1,0 +1,45 @@
+faces = [
+  'Sun', 'Moon', 'Drop', 'Bloom',
+  'Drop', 'Bolt', 'Peak', 'Sun',
+  'Peak', 'Moon', 'Bloom', 'Bolt'
+]
+
+# Deal fresh cards. Only the order changes in a shuffle.
+deal = (mixed, random = Math.random) ->
+  cards = faces.map (face, i) -> {id: i + 1, face}
+  if mixed
+    end = cards.length - 1
+    while end > 0
+      pick = Math.floor(random() * (end + 1))
+      saved = cards[end]
+      cards[end] = cards[pick]
+      cards[pick] = saved
+      end -= 1
+  {cards, mixed, up: [], found: [], turns: 0}
+
+# One card has an identity. Two cards can share a face.
+flip = (round, id) ->
+  {cards, up, found, turns} = round
+  return round if up.length is 2
+  return round if found.includes(id) or up.includes(id)
+  card = cards.find (item) -> item.id is id
+  return round unless card
+  if up.length is 0
+    return Object.assign {}, round, {up: [id]}
+
+  # A different second card spends one turn.
+  first = cards.find (item) -> item.id is up[0]
+  pair = [first.id, id]
+  turns += 1
+  if first.face is card.face
+    return Object.assign {}, round, {up: [], found: found.concat(pair), turns}
+  Object.assign {}, round, {up: pair, turns}
+
+# Only a miss leaves two temporary cards face up.
+hide = (round) ->
+  return round unless round.up.length is 2
+  Object.assign {}, round, {up: []}
+
+won = (round) -> round.found.length is round.cards.length
+
+share {deal, flip, hide, won}

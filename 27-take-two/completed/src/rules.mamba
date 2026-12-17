@@ -1,0 +1,11 @@
+finish = (chunks) ->
+  parts = chunks.filter (piece) -> piece.size > 0
+  panic make Error 'Empty take. Record a few seconds and try again.' unless parts.length
+  make Blob parts, {type:'video/webm'}
+
+explain = (name) ->
+  if name in ['NotAllowedError','AbortError']
+    return 'Sharing canceled or blocked. Try again when ready.'
+  'Capture unavailable. Use desktop Chromium and allow tab sharing.'
+
+share {finish, explain}

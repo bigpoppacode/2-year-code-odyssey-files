@@ -1,0 +1,51 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+app = createApp LESSON_PORT:'0', LESSON_FILE:':memory:'
+attempt
+  address = waitForIt app.start()
+  call = (token, path, data, status = 200) ->
+    headers = {authorization: "Bearer #{token}"}
+    opts = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      opts.method = 'POST'
+      opts.body = JSON.stringify data
+    response = waitForIt fetch "http://127.0.0.1:#{address.port}/api/#{path}", opts
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status} #{JSON.stringify(result)}" if status
+    result
+  enter = (name) ->
+    answer = waitForIt call '', 'enter', {name}
+    answer.token
+  read = (token, route = '') ->
+    answer = waitForIt call token, "desk?page=#{encodeURIComponent(route)}"
+    answer.data
+  send = (token, action, fields = {}, status = 200) ->
+    call token, "edit/#{action}", fields, status
+  waitForIt call '', 'desk', nothing, 401
+  waitForIt call '', 'enter', {name:'Unknown'}, 400
+  ren = waitForIt enter 'Ren'
+  kai = waitForIt enter 'Kai'
+  sol = waitForIt enter 'Sol'
+  waitForIt read ren
+  waitForIt send ren, 'unknown', {}, 400
+  present 'Player selection and protected routes passed.'
+  waitForIt send kai, 'add', {name:'Zine'}
+  waitForIt send kai, 'add', {name:'Print'}
+  waitForIt send kai, 'checkout', {expected:'2'}, 409
+  waitForIt send kai, 'checkout', {expected:'2050'}
+  waitForIt send kai, 'checkout', {expected:'2050'}, 400
+  waitForIt send sol, 'price', {name:'Zine',cents:'900'}, 403
+  waitForIt send ren, 'price', {name:'Zine',cents:'900'}
+  seller = waitForIt read ren
+  buyer = waitForIt read kai
+  other = waitForIt read sol
+  assert.deepEqual buyer.orders, seller.orders
+  assert.equal buyer.orders[0].total, 2050
+  assert.equal buyer.orders[0].lines[0].cents, 850
+  assert.equal buyer.products[0].cents, 900
+  assert.equal other.orders.length, 0
+  present 'One checkout. Two views. The old price survives a change.'
+regardless
+  waitForIt app.stop()

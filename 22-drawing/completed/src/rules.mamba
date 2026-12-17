@@ -1,0 +1,19 @@
+point = (box, x, y) ->
+  {x: (x - box.left) * 960 / box.width, y: (y - box.top) * 540 / box.height}
+
+blank = -> {strokes: [], spare: null}
+
+add = (book, stroke) ->
+  {strokes: book.strokes.concat([stroke]), spare: null}
+
+undo = (book) ->
+  return book unless book.strokes.length
+  strokes = book.strokes.slice()
+  spare = strokes.pop()
+  {strokes, spare}
+
+redo = (book) ->
+  return book unless book.spare
+  add book, book.spare
+
+share {point, blank, add, undo, redo}

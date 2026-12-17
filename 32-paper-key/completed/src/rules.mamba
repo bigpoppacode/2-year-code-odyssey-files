@@ -1,0 +1,31 @@
+groups =
+  Lowercase: 'abcdefghijklmnopqrstuvwxyz'
+  Uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  Digits: '0123456789'
+  Symbols: '!$%&*+-=?@'
+
+alphabet = (names, omit) ->
+  pool = names.map((name) -> groups[name]).join ''
+  return pool unless omit
+  confusing = '0O1Il'
+  Array.from(pool).filter((letter) -> not confusing.includes(letter)).join ''
+
+drawByte = ->
+  bytes = make Uint8Array 1
+  crypto.getRandomValues bytes
+  bytes[0]
+
+generate = (size, pool, draw = drawByte) ->
+  unless Number.isInteger(size) and 8 <= size <= 64
+    panic make Error 'Pick a whole length from 8 to 64.'
+  unless 1 <= pool.length <= 256
+    panic make Error 'Choose at least one group.'
+  cutoff = 256 - (256 % pool.length)
+  result = ''
+  while result.length < size
+    byte = draw()
+    if byte < cutoff
+      result += pool[byte % pool.length]
+  result
+
+share {groups, alphabet, generate}

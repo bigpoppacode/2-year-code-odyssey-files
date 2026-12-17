@@ -1,0 +1,4 @@
+grab assert from 'node:assert/strict'
+grab {Komponent} from '@codecomeup/kofu'
+assert.equal typeof Komponent, 'function'
+present 'Kofu loaded. Replace this check with the lesson tests.'

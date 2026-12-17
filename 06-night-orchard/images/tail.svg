@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 395" font-family="system-ui,sans-serif" fill="#fff5df">
+<title>The head can land on the square the tail leaves in the same tick</title>
+<rect width="840" height="395" rx="20" fill="#151122"/>
+<text x="38" y="43" font-family="monospace" font-size="16" letter-spacing="2" fill="#ffcf68">NIGHT ORCHARD    /    COLLISION</text>
+<text x="38" y="91" font-size="31" font-weight="700">Can the head move into the tail’s square?</text>
+<defs><g id="tile"><rect width="76" height="76" rx="20"/></g>
+<g id="base" fill="#52dbc3"><use href="#tile" x="0" y="84"/><use href="#tile" x="84" y="84"/></g>
+<g id="head"><use href="#tile" fill="#cdff9a"/><circle cx="23" cy="23" r="6" fill="#171227"/><circle cx="53" cy="23" r="6" fill="#171227"/></g></defs>
+<g transform="translate(78,134)"><use href="#base"/><use href="#head" x="84"/><use href="#tile" fill="#52dbc3"/><text x="38" y="46" font-size="19" text-anchor="middle" fill="#171227">Tail</text></g>
+<g transform="translate(340,134)"><use href="#base"/><use href="#tile" x="84" fill="#52dbc3"/><use href="#tile" fill="none" stroke="#ffcf68" stroke-dasharray="5 4"/><path d="M120 38H33M50 20L32 38L50 56" stroke="#ffcf68" stroke-width="6" fill="none"/></g>
+<g transform="translate(602,134)"><use href="#base"/><use href="#tile" x="84" fill="#52dbc3"/><use href="#head" transform="translate(0,76) rotate(-90)"/></g>
+<g font-size="21" font-weight="bold" text-anchor="middle"><text x="158" y="338">Turn left</text><text x="420" y="338">Test three cells</text><text x="682" y="338">Keep length four</text></g>
+<text x="420" y="375" text-anchor="middle" font-size="17" fill="#c5adff">No fruit this tick. The tail leaves before we check the new head.</text>
+</svg>

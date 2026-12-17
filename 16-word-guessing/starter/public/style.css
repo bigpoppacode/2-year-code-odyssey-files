@@ -1,0 +1,36 @@
+:root{--ink:#26313f;--wash:#f7f1e6;--pop:#ffca52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:17px/1.45 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:24px clamp(14px,4vw,42px) 50px}
+header,.row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.row{justify-content:space-between}
+header,.tag{font:bold 13px/1.4 monospace;letter-spacing:.09em;text-transform:uppercase}
+header{border-bottom:2px solid;padding-bottom:12px;margin-bottom:20px}
+header span:first-child{display:flex;align-items:center;gap:10px}
+header span:first-child:before{content:"";display:inline-block;width:20px;height:20px;border-radius:50%;background:linear-gradient(115deg,var(--pop) 48%,var(--ink) 49%);border:2px solid}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1.07;letter-spacing:-.06em}
+h2{font-size:1.25rem;letter-spacing:-.035em}
+p{margin:12px 0}
+button,input,textarea{font:inherit;border:2px solid var(--ink);border-radius:10px;color:inherit;background:white;max-width:100%;padding:10px 14px}
+button{cursor:pointer;min-height:44px;font-weight:700;touch-action:manipulation}
+button:hover:enabled{box-shadow:0 3px var(--ink);transform:translateY(-1px)}
+button:active:enabled{transform:translateY(1px);box-shadow:none}
+.primary,button[aria-pressed=true]{background:var(--pop)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #075bc9;outline-offset:2px}
+.card{background:white;border:2px solid;border-radius:16px;padding:clamp(12px,3vw,24px);box-shadow:0 5px var(--ink);margin:20px 0}
+.status{font-weight:700}
+.hint{font-size:.92rem}
+/* Local */
+main{max-width:760px}
+.stage{display:grid;grid-template-columns:1fr 220px;align-items:start;gap:30px}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
+.tile{border:2px solid;border-radius:12px;aspect-ratio:1;display:grid;place-items:center;font-weight:900;font-size:clamp(20px,5vw,36px);position:relative}
+.tile span{position:absolute;top:0;right:5px;font-size:14px}
+.hit{background:#88ddae}.near{background:var(--pop)}.miss{background:#d8d9e2}
+aside{padding-top:24px}
+aside span{display:block;font-weight:bold;padding:10px;border-radius:8px;margin:8px 0}
+form{display:flex;gap:8px;margin-top:18px}
+input{width:0;flex:1;min-width:0;text-transform:uppercase;letter-spacing:.13em}
+@media(max-width:675px){.stage{display:block}aside{padding:0}aside span{display:inline-block;margin:3px;font-size:14px}}

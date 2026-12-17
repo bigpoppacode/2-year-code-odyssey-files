@@ -1,0 +1,29 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {photos: []}
+
+view = (db, me, route) ->
+  owner = if route in ['Ren','Kai','Sol'] then route otherwise me
+  photos = db.photos.filter (photo) -> photo.owner is owner
+  {owner, photos}
+
+edit = (db, me, action, take) ->
+  if action is 'publish'
+    image = take 'image', 80000
+    unless /^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+=*$/.test image
+      panic problem 400, 'Use a PNG thumbnail.'
+    id = String(db.photos.length + 1)
+    db.photos.unshift {id, owner:me, image, caption:take('caption'), hearts:[], comments:[]}
+    return 'On your roll.'
+  if action in ['like','unlike','comment']
+    id = take 'id'
+    photo = db.photos.find (item) -> item.id is id
+    panic problem 404, 'Photo missing.' unless photo
+    if action is 'comment'
+      photo.comments.push {by:me, text:take('text')}
+      return 'Comment posted.'
+    photo.hearts = photo.hearts.filter (name) -> name isnt me
+    photo.hearts.push me if action is 'like'
+    return 'Reaction saved.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

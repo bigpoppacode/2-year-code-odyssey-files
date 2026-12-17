@@ -1,0 +1,52 @@
+# Display a rounded number. Keep the original Celsius reading intact.
+degrees = (c, unit) ->
+  return '—' unless Number.isFinite c
+  value = if unit is 'F' then c * 9 / 5 + 32 otherwise c
+  "#{Math.round(value)}°#{unit}"
+
+# Keep the calendar day the city received, even across time zones.
+dayLabel = (iso) ->
+  date = make Date "#{iso}T00:00:00Z"
+  date.toLocaleDateString 'en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC'}
+
+placeLabel = (city) ->
+  [city.name, city.admin1, city.country].filter(Boolean).join ', '
+
+# Fixed classroom data. Row zero is today.
+sample =
+  timezone: 'America/Chicago'
+  current: {time: '2027-01-06T09:00', temperature_2m: 0}
+  daily:
+    time: ['2027-01-06','2027-01-07','2027-01-08','2027-01-09','2027-01-10','2027-01-11']
+    temperature_2m_min: [-4, -3, -6, 0, -1, 2]
+    temperature_2m_max: [4, 5, 1, 8, 6, 10]
+
+unpack = (data) ->
+  {current, daily, timezone} = data
+  unless current?.time and timezone and daily?.time?.length >= 6
+    panic make Error 'Incomplete forecast'
+  days = []
+  forEvery i in [1..5]
+    days.push
+      date: dayLabel daily.time[i]
+      low: daily.temperature_2m_min[i]
+      high: daily.temperature_2m_max[i]
+  {days, now: current.temperature_2m, time: current.time.replace('T', ' '), timezone}
+
+# A failed HTTP response still resolves fetch. Check the status first.
+readJSON = (url) ->
+  response = waitForIt fetch url, {signal: AbortSignal.timeout(10000)}
+  panic make Error "HTTP #{response.status}" unless response.ok
+  response.json()
+
+searchURL = (query) ->
+  name = encodeURIComponent query.trim()
+  "https://geocoding-api.open-meteo.com/v1/search?name=#{name}&count=8&language=en"
+
+forecastURL = (city) ->
+  root = 'https://api.open-meteo.com/v1/forecast'
+  coords = "latitude=#{city.latitude}&longitude=#{city.longitude}"
+  fields = 'current=temperature_2m&daily=temperature_2m_max,temperature_2m_min'
+  "#{root}?#{coords}&#{fields}&timezone=auto&forecast_days=6"
+
+share {degrees, dayLabel, placeLabel, sample, unpack, readJSON, searchURL, forecastURL}

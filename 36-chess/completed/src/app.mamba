@@ -1,0 +1,84 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, h2, p, span, button, aside} from '@codecomeup/kofu/view'
+grab {squares, start, options, play, status} from './rules.js'
+
+icons =
+  w: {p: '♙', r: '♖', n: '♘', b: '♗', q: '♕', k: '♔'}
+  b: {p: '♟', r: '♜', n: '♞', b: '♝', q: '♛', k: '♚'}
+pieces = {p: 'Pawn', r: 'Rook', n: 'Knight', b: 'Bishop', q: 'Queen', k: 'King'}
+fresh = -> {game: start(), from: '', target: '', review: -1}
+
+blueprint Match inheritsFrom Komponent
+  state: -> fresh()
+
+  pick: (square, promotion) ->
+    game = @state.game
+    from = @state.from
+    return if game.isGameOver() or @state.review >= 0
+    moves = options(game, from).filter (move) -> move.to is square
+    if moves.length and moves[0].promotion and not promotion
+      @setState {target: square}
+      return
+    if play(game, from, square, promotion)
+      @setState {game, from: '', target: ''}
+    else
+      piece = game.get square
+      selected = if piece and piece.color is game.turn() then square otherwise ''
+      @setState {from: selected, target: ''}
+
+  square: (game, square, i, moves, locked) ->
+    piece = game.get square
+    face = ''
+    label = square
+    if piece
+      color = if piece.color is 'w' then 'White' otherwise 'Black'
+      label += " #{color} #{pieces[piece.type]}"
+      face = icons[piece.color][piece.type]
+    name = if (i + Math.floor(i / 8)) % 2 then 'dark' otherwise 'light'
+    name += ' selected' if square is @state.from
+    name += ' legal' if moves.some((move) -> move.to is square)
+    button {className: name, disabled: locked, 'aria-label': label, onclick: => @pick square}, =>
+      div face
+      span square
+
+  reviewMove: (index) ->
+    @setState {review: index, from: '', target: ''}
+
+  present: ->
+    live = @state.game
+    history = live.history {verbose: yes}
+    index = @state.review
+    replay = index >= 0
+    game = if replay then start(history[index].after) otherwise live
+    moves = options game, @state.from
+    locked = replay or game.isGameOver() or Boolean(@state.target)
+    main =>
+      header =>
+        span 'Code Come Up  /  36'
+        span 'Local chess'
+      div '.row', =>
+        h1 'Quiet Knight'
+        button {onclick: => @setState fresh()}, 'New game'
+      p '.status', {role: 'status'}, if replay then "Replay • #{history[index].san}" otherwise status(game)
+      div '.layout', =>
+        div '.board', =>
+          squares.forEach (square, i) => @square game, square, i, moves, locked
+        aside =>
+          if @state.target
+            h2 'Promote to'
+            div '.actions', =>
+              ['q','r','b','n'].forEach (kind) =>
+                button '.primary', {onclick: => @pick @state.target, kind}, pieces[kind]
+          else if @state.from
+            p "#{@state.from} • #{moves.length} legal moves"
+          h2 'Move history'
+          div '.moves', =>
+            history.forEach (move, i) =>
+              turn = Math.floor(i / 2) + 1
+              dots = if i % 2 then '...' otherwise '.'
+              button {'aria-pressed': index is i, onclick: => @reviewMove i}, "#{turn}#{dots} #{move.san}"
+          if replay
+            button '.primary', {onclick: => @reviewMove -1}, 'Live board'
+          p '.hint', 'Select a piece, then a green square. Choose a move in history to replay it.'
+
+mount Match, document.querySelector('#app')

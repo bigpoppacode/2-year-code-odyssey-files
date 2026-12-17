@@ -1,0 +1,55 @@
+size = 13
+moves = {Right: [1,0], Left: [-1,0], Up: [0,-1], Down: [0,1]}
+same = (a, b) -> a[0] is b[0] and a[1] is b[1]
+points = (game) -> game.body.length - 3
+
+fresh = ->
+  body: [[5,7], [4,7], [3,7]]
+  fruit: [7,7]
+  heading: 'Right'
+  queued: ''
+  end: ''
+
+# Save one corner for the next tick.
+turn = (game, key) ->
+  return game if game.end or game.queued or not Object.hasOwn(moves, key)
+  vertical = moves[key][0] is 0
+  return game if vertical is (moves[game.heading][0] is 0)
+  Object.assign {}, game, {queued: key}
+
+# Choose from empty cells, even when just one is left.
+place = (body, random) ->
+  occupied = make Set(body.map((pt) -> pt.join ','))
+  free = []
+  forEvery y in [0...size]
+    forEvery x in [0...size]
+      free.push [x,y] unless occupied.has "#{x},#{y}"
+  return nothing unless free.length
+  free[Math.floor(random() * free.length)]
+
+# Decide what survives this move before testing for a collision.
+tick = (game, random = Math.random) ->
+  return game if game.end
+  heading = game.queued or game.heading
+  [dx, dy] = moves[heading]
+  x = game.body[0][0] + dx
+  y = game.body[0][1] + dy
+  if x < 0 or y < 0 or x >= size or y >= size
+    return Object.assign {}, game, {end: 'Wall', queued: ''}
+  head = [x,y]
+  ate = same head, game.fruit
+  kept = if ate then game.body otherwise game.body.slice(0,-1)
+  if kept.some((pt) -> same pt, head)
+    return Object.assign {}, game, {end: 'Bite', queued: ''}
+  body = [head].concat kept
+  fruit = game.fruit
+  if ate
+    target = {4: [7,5], 5: [3,3]}[body.length]
+    if target and not body.some((pt) -> same pt, target)
+      fruit = target
+    otherwise
+      fruit = place body, random
+  end = if fruit then '' otherwise 'Harvest complete'
+  {body, fruit, heading, queued: '', end}
+
+share {fresh, turn, tick, size, points, place}

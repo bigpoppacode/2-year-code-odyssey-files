@@ -1,0 +1,38 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+clock = {ms:1000}
+app = createApp {port:0}, (-> clock.ms)
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api/"
+  send = (path, data, status = 200, headers = {}) ->
+    options = {headers}
+    if data
+      options.method = 'POST'
+      if Buffer.isBuffer data
+        headers['Content-Type'] = 'application/octet-stream'
+        options.body = data
+      otherwise
+        headers['Content-Type'] = 'application/json'
+        options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  pass = waitForIt send 'reserve/A3', {}
+  waitForIt send 'reserve/A3', {}, 409
+  waitForIt send 'scan', {code:'A3'}, 404
+  data = {code:pass.code}
+  pair = waitForIt Promise.all [send('scan', data), send('scan', data)]
+  accepted = pair.filter (result) -> result.admitted
+  assert.equal accepted.length, 1
+  assert.equal pair[0].first, pair[1].first
+  clock.ms = 8000
+  again = waitForIt send 'scan', data
+  assert.equal again.admitted, no
+  assert.equal again.first, 1000
+  present 'Two doors, one admission.'
+regardless
+  waitForIt app.stop()

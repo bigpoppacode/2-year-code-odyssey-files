@@ -1,0 +1,45 @@
+grab thumbnail from './support.js'
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  upload: (event) =>
+    event.preventDefault()
+    field = event.target
+    fields = make FormData(field)
+    attempt
+      image = waitForIt thumbnail fields.get('photo')
+      @send 'publish', {image, caption:fields.get('caption')}, field
+    onFail issue
+      @setState {note:'Choose a small JPEG or PNG.'}
+
+  tile: (photo) ->
+    id = photo.id
+    selected = photo.hearts.includes @state.desk.me
+    div '.card', {key:id}, =>
+      img {src:photo.image, alt:photo.caption}
+      strong photo.caption
+      div '.row', =>
+        span if photo.hearts.length is 1 then '1 like' otherwise "#{photo.hearts.length} likes"
+        if selected then @act 'Unlike', 'unlike', {id} otherwise @act 'Like', 'like', {id}
+      forEvery item in photo.comments
+        p "#{item.by} · #{item.text}"
+      @compose 'Comment', 'comment', (=> @field 'Write a comment', 'text'), {id}
+
+  screen: (data, me, route) ->
+    div '.row', =>
+      forEvery owner in ['Ren','Kai','Sol']
+        @link owner + '’s grid', owner
+    h2 "#{data.owner} / profile"
+    div '.tiles', =>
+      if me is data.owner
+        form '.card', {onsubmit:@upload}, =>
+          @field 'Photo · PNG or JPEG', 'photo', {type:'file', accept:'image/png,image/jpeg'}
+          @field 'Caption', 'caption'
+          button {disabled:@state.busy}, 'Publish'
+      p 'Empty roll.' unless data.photos.length
+      forEvery photo in data.photos
+        @tile photo
+
+mount Lesson, document.querySelector('#app')

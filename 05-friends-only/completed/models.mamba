@@ -1,0 +1,26 @@
+grab {Account, Model} from '@codecomeup/wardell'
+
+blueprint Member inheritsFrom Account
+  @text 'name'
+  @email 'email', normalize: yes, unique: yes
+  @password 'password'
+
+blueprint Bond inheritsFrom Model
+  @text 'pair'
+  @text 'sender'
+  @text 'recipient'
+  @boolean 'accepted'
+  @unique ['pair']
+
+blueprint Post inheritsFrom Model
+  @text 'author'
+  @text 'message'
+  @timestamps()
+
+blueprint Comment inheritsFrom Model
+  @text 'postId'
+  @text 'author'
+  @text 'message'
+  @timestamps()
+
+share {Member, Bond, Post, Comment}

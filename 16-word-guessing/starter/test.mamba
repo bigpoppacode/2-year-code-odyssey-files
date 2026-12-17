@@ -1,0 +1,4 @@
+grab assert from 'node:assert/strict'
+grab {title} from './src/rules.mamba'
+assert.equal title, 'Letter Press'
+present 'Studio ready'

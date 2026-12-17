@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" font-family="system-ui" fill="#fff6e5">
+<title>Two visits arrive together</title>
+<rect x="1" y="1" width="818" height="378" rx="20" fill="#15141d" stroke="#534a60"/>
+<text x="32" y="48" font-size="28" font-weight="bold">Two clicks. Where did one go?</text>
+<g font-size="20">
+<text x="32" y="93" fill="#ffda76">Separate reads and writes</text>
+<path d="M68 146H740M68 300H740" stroke="#736783" stroke-width="2"/>
+<g text-anchor="middle">
+<rect x="32" y="118" width="150" height="55" rx="10" fill="#443824"/><text x="107" y="153">A reads 0</text>
+<rect x="199" y="118" width="150" height="55" rx="10" fill="#443824"/><text x="274" y="153">B reads 0</text>
+<rect x="366" y="118" width="150" height="55" rx="10" fill="#443824"/><text x="441" y="153">A saves 1</text>
+<rect x="533" y="118" width="150" height="55" rx="10" fill="#443824"/><text x="608" y="153">B saves 1</text>
+<circle cx="751" cy="146" r="34" fill="#443824" stroke="#ffda76"/><text x="751" y="156" fill="#ffda76" font-size="30">1</text></g>
+<text x="32" y="245" fill="#93e9d9">One transaction per visit</text>
+<g text-anchor="middle">
+<rect x="32" y="272" width="317" height="55" rx="10" fill="#173935"/><text x="190" y="307">A reads 0 → saves 1</text>
+<rect x="366" y="272" width="317" height="55" rx="10" fill="#173935"/><text x="524" y="307">B reads 1 → saves 2</text>
+<circle cx="751" cy="300" r="34" fill="#173935" stroke="#93e9d9"/><text x="751" y="310" fill="#93e9d9" font-size="30">2</text></g></g></svg>

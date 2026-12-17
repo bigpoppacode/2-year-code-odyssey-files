@@ -1,0 +1,30 @@
+fresh = (work = 1500, rest = 300) ->
+  {work, rest, phase: 'Work', left: work * 1000, deadline: 0, count: 0, paused: no}
+
+lengthOf = (timer) ->
+  if timer.phase is 'Work' then timer.work otherwise timer.rest
+
+read = (timer, now) ->
+  return timer unless timer.deadline
+  left = Math.max 0, timer.deadline - now
+  return Object.assign({}, timer, {left}) if left > 0
+  finished = timer.phase is 'Work'
+  phase = if finished then 'Break' otherwise 'Work'
+  count = timer.count + (if finished then 1 otherwise 0)
+  next = Object.assign {}, timer, {phase, count, deadline: 0, paused: no}
+  next.left = lengthOf(next) * 1000
+  next
+
+toggle = (timer, now) ->
+  if timer.deadline
+    current = read timer, now
+    return current unless current.deadline
+    return Object.assign {}, current, {deadline: 0, paused: yes}
+  Object.assign {}, timer, {deadline: now + timer.left, paused: no}
+
+format = (ms) ->
+  seconds = Math.ceil ms / 1000
+  pad = (n) -> String(n).padStart 2, '0'
+  pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60)
+
+share {fresh, lengthOf, read, toggle, format}

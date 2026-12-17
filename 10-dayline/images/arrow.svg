@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="368" viewBox="0 0 800 368" fill="#182b40" font-family="system-ui,sans-serif">
+<rect width="800" height="368" fill="#f8f5ee"/>
+<text x="34" y="42" font-family="monospace" fill="#b83d16" font-size="15" letter-spacing="2">DAYLINE  /  FOLLOWS</text>
+<text x="34" y="89" font-size="34" font-weight="bold" font-family="Georgia,serif">One click changes one timeline.</text>
+<g fill="#ddecff" stroke="#97b8db"><rect x="35" y="126" width="207" height="100" rx="18"/><rect x="558" y="126" width="207" height="100" rx="18"/></g>
+<g text-anchor="middle"><g font-size="25" font-weight="bold"><text x="139" y="170">@kai</text><text x="661" y="170">@ren</text></g>
+<g font-size="18"><text x="139" y="200">reader</text><text x="661" y="200">writer</text><text x="400" y="155" fill="#b83d16" font-weight="bold">follows</text></g>
+<path d="M260 176H537M522 162L537 176 522 190" stroke="#c14319" stroke-width="4" fill="none"/>
+<path d="M537 208H260" stroke-dasharray="6 7" stroke="#89929a" stroke-width="2"/><path d="M390 198L410 218M410 198L390 218" stroke="#182b40" stroke-width="3"/>
+</g><path d="M35 261H765" stroke="#adafae"/><g font-size="19"><text x="35" y="300" font-weight="bold">Kai’s Home</text><text x="210" y="300">Kai’s fork post and Ren’s pie post</text><text x="35" y="337" font-weight="bold">Ren’s Home</text><text x="210" y="337">Ren’s pie post only</text></g></svg>

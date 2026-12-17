@@ -1,0 +1,25 @@
+clock = (seconds) ->
+  return '0:00' unless Number.isFinite(seconds) and seconds > 0
+  whole = Math.floor seconds
+  minutes = Math.floor whole/60
+  rest = String(whole % 60).padStart 2, '0'
+  "#{minutes}:#{rest}"
+
+# The slider runs from 0 to 100. The player runs in seconds.
+seekTo = (percent, duration) ->
+  return 0 unless Number.isFinite(duration) and duration > 0
+  return 0 unless Number.isFinite percent
+  fraction = Math.min(100, Math.max(0, percent)) / 100
+  fraction * duration
+
+# Keep each queue entry intact when its position changes.
+toFront = (tracks, entry) ->
+  return tracks unless tracks.includes entry
+  [entry].concat tracks.filter((item) -> item isnt entry)
+
+neighbor = (tracks, current, delta) ->
+  index = tracks.indexOf current
+  return nothing if index < 0
+  tracks[index + delta] or nothing
+
+share {clock, seekTo, toFront, neighbor}

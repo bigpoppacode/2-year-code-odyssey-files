@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 292">
+<rect width="700" height="292" fill="#14141b"/>
+<g font-family="system-ui,sans-serif" fill="#fff6e3">
+<text x="26" y="40" font-size="24" font-weight="700">Why does 12.0 stay on the display?</text>
+<g font-size="17" fill="#d9d4df"><text x="26" y="75">Start with 0 + and then enter the second number.</text></g>
+<g fill="#22232c" stroke="#494952"><rect x="24" y="113" width="126" height="66" rx="12"/><rect x="215" y="113" width="126" height="66" rx="12"/><rect x="406" y="113" width="126" height="66" rx="12"/><rect x="583" y="113" width="93" height="66" rx="12"/></g>
+<g fill="#ffda76" font-family="monospace" font-size="28" text-anchor="middle">
+<text x="87" y="155">"12"</text><text x="278" y="155">"12."</text><text x="469" y="155">"12.0"</text><text x="630" y="155" fill="#90e6d6">12</text></g>
+<path d="M150 146h60l-8 -8m8 8-8 8M341 146h60l-8 -8m8 8-8 8M532 146h46l-8 -8m8 8-8 8" fill="none" stroke="#abacbd" stroke-width="2"/>
+<g font-size="18" text-anchor="middle"><text x="181" y="128">dot</text><text x="372" y="128">0</text><text x="556" y="105" font-size="15">Number()</text></g>
+<path stroke="#ffda76" fill="none" d="M25 192v9h506v-9"/><path stroke="#90e6d6" fill="none" d="M584 192v9h91v-9"/>
+<text x="278" y="228" font-size="18" text-anchor="middle" fill="#ffda76">Text while editing</text><text x="630" y="228" font-size="18" text-anchor="middle" fill="#90e6d6">Number</text>
+<text x="26" y="269" font-size="16" fill="#cbc8d4">For a calculation like 0 + 12.0, convert both entries just before adding.</text></g></svg>

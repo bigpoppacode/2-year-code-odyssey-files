@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 344" font-family="system-ui" fill="#fff7e6">
+<title>One friendship, two views</title>
+<rect x="1" y="1" width="798" height="342" rx="22" fill="#17151f" stroke="#48425b"/>
+<text x="28" y="46" font-weight="bold" font-size="27">Same row, different buttons</text>
+<g text-anchor="middle">
+<g font-size="19" fill="#fbd474" font-weight="bold"><text x="160" y="99">Mira sees</text><text x="400" y="99">What happened</text><text x="640" y="99">Jay sees</text></g>
+<path stroke="#7a708c" stroke-dasharray="5 6" d="M262 140H538M262 210H538M262 280H538"/>
+<g fill="#39334c">
+<rect x="58" y="116" width="204" height="48" rx="12"/><rect x="538" y="116" width="204" height="48" rx="12"/>
+<rect x="58" y="186" width="204" height="48" rx="12"/><rect x="538" y="186" width="204" height="48" rx="12" fill="#fbd474"/>
+<rect x="58" y="256" width="204" height="48" rx="12" fill="#204441"/><rect x="538" y="256" width="204" height="48" rx="12" fill="#204441"/></g>
+<rect x="297" y="113" width="206" height="200" fill="#17151f"/>
+<g font-size="20"><text x="160" y="147">Add friend</text><text x="640" y="147">Add friend</text>
+<text x="160" y="217">Sent</text><text x="640" y="217" fill="#1f1c2c" font-weight="bold">Accept</text>
+<text x="160" y="287" fill="#91e5d4">Friends</text><text x="640" y="287" fill="#91e5d4">Friends</text></g>
+<g font-size="19" fill="#cbc7dc"><text x="400" y="147">No request</text><text x="400" y="217">Mira asks Jay</text><text x="400" y="287">Jay says yes</text></g></g></svg>

@@ -1,0 +1,164 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, h1, h2, section, div, p, strong, span, a, form, label, input, textarea, button} from '@codecomeup/kofu/view'
+
+blueprint Dayline inheritsFrom Komponent
+  state: -> {room: nothing, route: location.hash, note: '', busy: no}
+
+  # Back, Forward and ordinary hash links all use this path.
+  navigate: =>
+    @setState {route: location.hash, note: ''}
+
+  komponentDidMount: ->
+    window.addEventListener 'hashchange', @navigate
+
+  komponentWillUnmount: ->
+    window.removeEventListener 'hashchange', @navigate
+
+  # Keep the token in memory, never in the thread URL.
+  request: (path, data) ->
+    headers = {}
+    headers.authorization = "Bearer #{@token}" if @token
+    options = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      options.method = 'POST'
+      options.body = JSON.stringify data
+    response = waitForIt fetch "/api/#{path}", options
+    if response.status is 401
+      @token = nothing
+      @setState {room: nothing}
+    result = waitForIt response.json()
+    unless response.ok
+      panic make Error(result.msg or 'Check your details and try again.')
+    result
+
+  run: (path, data, field) ->
+    return if @state.busy
+    @setState {busy: yes, note: ''}
+    saved = no
+    attempt
+      if path
+        result = waitForIt @request path, data
+        @token = result.token if result.token
+        field.reset() if field
+        saved = yes
+      room = waitForIt @request 'room'
+      @setState {room}
+    onFail issue
+      note = if saved then 'Saved. Refresh or sign in again.' otherwise issue.message
+      @setState {note}
+    regardless
+      @setState {busy: no}
+
+  enter: (event) =>
+    event.preventDefault()
+    fields = make FormData event.target
+    path = if event.submitter?.value is 'register' then 'register' otherwise 'login'
+    @run path, {name: fields.get('name'), password: fields.get('password')}, event.target
+
+  entry: ->
+    form '.panel.entry', {onsubmit: @enter}, =>
+      p '.tag', 'THE NEIGHBORHOOD WIRE'
+      h2 'Pull up a chair.'
+      p 'Everyone signed in can read every post and reply. Choose a made-up handle and a throwaway password.'
+      label {for: 'name'}, 'Handle · 3–18 lowercase letters or digits'
+      input {id:'name', name:'name', required:yes, pattern:'[a-z0-9]{3,18}', autocomplete:'username'}
+      label {for: 'password'}, 'Password · 12+ characters, up to 72 bytes'
+      input {id:'password', name:'password', type:'password', required:yes, minlength:12}
+      div '.row', =>
+        button {value:'login', disabled:@state.busy}, 'Sign in'
+        button '.ink', {value:'register', disabled:@state.busy}, 'Create profile'
+
+  # One form, two destinations. A new thread gets a new form.
+  composer: (postId) ->
+    path = if postId then "posts/#{postId}/replies" otherwise 'posts'
+    title = if postId then 'Write a reply' otherwise 'Write a post'
+    send = (event) =>
+      event.preventDefault()
+      message = make FormData(event.target).get('message')
+      @run path, {message}, event.target
+    form '.compose', {onsubmit: send, key: path}, =>
+      textarea {name:'message', 'aria-label':title, placeholder:title, maxlength:280, required:yes, disabled:@state.busy}
+      div '.row', =>
+        span '280 max · Visible to all members'
+        button '.ink', {disabled:@state.busy}, if postId then 'Reply' otherwise 'Publish'
+
+  byline: (name) ->
+    a '.byline', {href:"#/writer/#{name}"}, "@#{name}"
+
+  writer: (name) ->
+    follows = @state.room.following.includes name
+    verb = if follows then 'Unfollow' otherwise 'Follow'
+    path = verb.toLowerCase() + '/' + name
+    div '.row.person', =>
+      @byline name
+      if name is @state.room.me
+        span 'You'
+      otherwise
+        button {disabled:@state.busy, onclick: => @run path, {}}, verb
+
+  # Replies stay under their original post.
+  story: (post, expanded) ->
+    div '.panel.story', {key: post.id}, =>
+      @byline post.author
+      p '.words', post.message
+      if expanded
+        p '.tag', "REPLIES  /  #{post.replies.length}"
+        forEvery item in post.replies
+          div '.answer', =>
+            @byline item.author
+            p '.words', item.message
+        @composer post.id
+      otherwise
+        a '.thread', {href:"#/thread/#{post.id}"}, "Open thread →  (#{post.replies.length})"
+
+  column: (room, route) ->
+    if route in ['', '#/home']
+      h2 'Home'
+      @composer()
+      posts = room.threads.filter (post) -> post.onHome
+      p '.empty', 'Publish a post or follow a writer to fill Home.' unless posts.length
+      forEvery post in posts
+        @story post, no
+    else if route.startsWith '#/writer/'
+      name = route.slice 9
+      unless room.names.includes name
+        return p '.empty', 'Writer not found. Try Refresh.'
+      h2 "@#{name}"
+      posts = room.threads.filter (post) -> post.author is name
+      p '.empty', 'No posts by this writer yet.' unless posts.length
+      forEvery post in posts
+        @story post, no
+    otherwise
+      h2 'Thread'
+      found = room.threads.find (post) -> route is "#/thread/#{post.id}"
+      return p '.empty', 'Thread not found. Try Refresh.' unless found
+      @story found, yes
+
+  # The directory and the current column share one snapshot.
+  desk: (room) ->
+    div '.desk', =>
+      section '.panel.writers', =>
+        p '.tag', "WRITERS  /  #{room.names.length}"
+        forEvery name in room.names
+          @writer name
+        p '.hint', 'Follow a writer to bring their posts to Home.'
+      section '.column', {key:@state.route}, =>
+        @column room, @state.route
+
+  present: ->
+    room = @state.room
+    main =>
+      header =>
+        h1 'Dayline'
+        if room
+          div '.tools', =>
+            a {href:'#/home'}, 'Home'
+            button {onclick:(=> @run()), disabled:@state.busy}, 'Refresh'
+            button {onclick:(-> location.reload()), disabled:@state.busy}, 'Sign out'
+        otherwise
+          span '.tag', 'CODE COME UP   /   10'
+      p '.note', {role:'status'}, if @state.busy then 'Updating…' otherwise @state.note
+      if room then @desk room otherwise @entry()
+
+mount Dayline, document.querySelector('#app')

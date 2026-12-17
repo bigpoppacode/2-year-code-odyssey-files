@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 388">
+<rect width="680" height="388" fill="#14141b"/>
+<g font-family="system-ui,sans-serif" fill="#fff6e3">
+<text x="24" y="42" font-size="25" font-weight="700">Same digit. Three different jobs.</text>
+<text x="24" y="78" font-size="18" fill="#d4d1de">What will the calculator do when you press 5?</text>
+<g font-family="monospace" font-size="16" fill="#ffda76"><text x="25" y="124">PHASE</text><text x="185" y="124">BEFORE</text><text x="422" y="124">AFTER</text></g>
+<g fill="#22232e"><rect x="16" y="137" width="648" height="65" rx="9"/><rect x="16" y="212" width="648" height="65" rx="9"/><rect x="16" y="287" width="648" height="65" rx="9"/></g>
+<g font-size="19"><text x="26" y="177">Typing</text><text x="26" y="252">Waiting</text><text x="26" y="327">Answer</text></g>
+<g font-size="22" font-family="monospace">
+<text x="185" y="177">12</text><text x="185" y="252">12 ×</text><text x="185" y="327">60</text>
+<g fill="#90e6d6"><text x="422" y="177">125</text><text x="422" y="252">12 × 5</text><text x="422" y="327">5</text></g></g>
+<g fill="#ffda76"><rect x="307" y="151" width="42" height="38" rx="8"/><rect x="307" y="226" width="42" height="38" rx="8"/><rect x="307" y="301" width="42" height="38" rx="8"/></g>
+<g font-size="21" fill="#14141b" font-weight="700"><text x="321" y="177">5</text><text x="321" y="252">5</text><text x="321" y="327">5</text></g>
+<path d="M357 170h45l-9 -7m9 7-9 7M357 245h45l-9 -7m9 7-9 7M357 320h45l-9 -7m9 7-9 7" fill="none" stroke="#aaa9b9" stroke-width="2"/>
+<g font-size="16" fill="#dbd9e4"><text x="531" y="176">Append</text><text x="531" y="251">Start operand</text><text x="531" y="326">Start over</text></g></g></svg>

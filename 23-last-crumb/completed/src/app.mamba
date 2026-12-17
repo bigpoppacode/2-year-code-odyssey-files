@@ -1,0 +1,45 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, p, h2, input, label, button, span} from '@codecomeup/kofu/view'
+grab {menu, shelf} from './rules.js'
+
+items = Array.from make Set(menu.flatMap (dish) -> dish.needs)
+
+blueprint Pantry inheritsFrom Komponent
+  state: -> {stock: [], query: ''}
+
+  toggle: (item) ->
+    stock = @state.stock
+    if stock.includes item
+      stock = stock.filter (word) -> word isnt item
+    otherwise
+      stock = stock.concat item
+    @setState {stock}
+
+  present: ->
+    stock = @state.stock
+    query = @state.query
+    cards = shelf stock, query
+    section =>
+      div '.row', =>
+        h2 'In my fridge'
+        button '.light', {onclick: => @setState {stock: []}}, 'Reset pantry'
+      div '.buttons', =>
+        items.forEach (item) =>
+          button {'aria-pressed': String(stock.includes(item)), onclick: => @toggle item}, item
+      label =>
+        span 'Search by title'
+        input {type:'search', placeholder:'Try toast', oninput: (e) => @setState {query:e.target.value}}
+      p {role:'status'}, "#{cards.length} matches · Ready first"
+      unless cards.length
+        p 'Pick an ingredient or try a shorter search.'
+      div '.grid', =>
+        forEvery card in cards
+          {dish, gaps} = card
+          style = if gaps.length then 'card stack' otherwise 'card hot stack'
+          div {className:style}, =>
+            span '.eyebrow', if gaps.length then "Missing #{gaps[0]}" otherwise 'Cook now'
+            h2 dish.title
+            p dish.needs.join ' · '
+            p dish.how
+
+mount Pantry, document.querySelector('#app')

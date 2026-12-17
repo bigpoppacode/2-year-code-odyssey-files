@@ -1,0 +1,28 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {jobs: []}
+
+view = (db, me, route) ->
+  params = make URLSearchParams(route)
+  q = params.get('role') or ''
+  remote = params.get('remote') is 'yes'
+  jobs = db.jobs.filter (job) ->
+    matches = job.role.toLowerCase().includes q.toLowerCase()
+    job.open and matches and (not remote or job.mode is 'Remote')
+  {q, remote, jobs}
+
+edit = (db, me, action, take) ->
+  if action is 'post'
+    mode = take 'mode'
+    panic problem 400, 'Choose Remote or Local.' unless mode in ['Remote','Local']
+    id = String(db.jobs.length + 1)
+    db.jobs.unshift {id,role:take('role'),mode,open:yes,by:me}
+    return 'Opening listed.'
+  if action is 'close'
+    job = db.jobs.find (item) -> item.id is take('id')
+    panic problem 404, 'Opening missing.' unless job
+    panic problem 403, 'Only the poster can close this.' unless job.by is me
+    job.open = no
+    return 'Position filled.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

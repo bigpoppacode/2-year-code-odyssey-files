@@ -1,0 +1,35 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  join: (event) =>
+    event.preventDefault()
+    code = make FormData(event.target).get('code')
+    location.hash = code.trim().toUpperCase()
+
+  bar: (item, data) ->
+    div '.card', =>
+      p '.tag', item.name
+      h2 "#{item.percent}% · #{item.count} of #{data.total}"
+      div '.track', =>
+        div '.fill', {style:"width: #{item.percent}%"}
+      unless data.closed or data.voted
+        @act "Vote #{item.name}", 'vote', {code:data.code, track:item.name}
+
+  screen: (data, me, route) ->
+    if data.join
+      return form '.card', {onsubmit:@join}, =>
+        h2 'Join the audience'
+        p 'Check the code with Ren.' if route
+        @field 'Room code', 'code'
+        button 'Join'
+    div '.paper', =>
+      p '.tag', "Room #{data.code}"
+      h2 'One more song?'
+      p if data.closed then 'Final result' otherwise 'Voting live · one vote per player'
+    forEvery item in data.bars
+      @bar item, data
+    @act 'Close poll', 'close' if me is 'Ren' and not data.closed
+
+mount Lesson, document.querySelector('#app')

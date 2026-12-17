@@ -1,0 +1,6 @@
+grab {relationship} from './members.mamba'
+bond = {pair: 'jay:mira', sender: 'mira', recipient: 'jay', accepted: no}
+present relationship('mira', 'jay', [bond])
+present relationship('jay', 'mira', [bond])
+bond.accepted = yes
+present relationship('jay', 'mira', [bond])

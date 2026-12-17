@@ -1,0 +1,48 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+app = createApp LESSON_PORT:'0', LESSON_FILE:':memory:'
+attempt
+  address = waitForIt app.start()
+  call = (token, path, data, status = 200) ->
+    headers = {authorization: "Bearer #{token}"}
+    opts = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      opts.method = 'POST'
+      opts.body = JSON.stringify data
+    response = waitForIt fetch "http://127.0.0.1:#{address.port}/api/#{path}", opts
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status} #{JSON.stringify(result)}" if status
+    result
+  enter = (name) ->
+    answer = waitForIt call '', 'enter', {name}
+    answer.token
+  read = (token, route = '') ->
+    answer = waitForIt call token, "desk?page=#{encodeURIComponent(route)}"
+    answer.data
+  send = (token, action, fields = {}, status = 200) ->
+    call token, "edit/#{action}", fields, status
+  waitForIt call '', 'desk', nothing, 401
+  waitForIt call '', 'enter', {name:'Unknown'}, 400
+  ren = waitForIt enter 'Ren'
+  kai = waitForIt enter 'Kai'
+  sol = waitForIt enter 'Sol'
+  waitForIt read ren
+  waitForIt send ren, 'unknown', {}, 400
+  present 'Player selection and protected routes passed.'
+  image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII='
+  waitForIt send ren, 'publish', {image:'bad',caption:'Sky'}, 400
+  waitForIt send ren, 'publish', {image,caption:'Sky'}
+  waitForIt send kai, 'like', {id:'1'}
+  waitForIt send kai, 'like', {id:'1'}
+  waitForIt send kai, 'comment', {id:'1',text:'Blue!'}
+  first = waitForIt read kai, 'Ren'
+  assert.deepEqual first.photos[0].hearts, ['Kai']
+  waitForIt send kai, 'unlike', {id:'1'}
+  last = waitForIt read ren
+  assert.equal last.photos[0].hearts.length, 0
+  assert.equal last.photos[0].comments[0].by, 'Kai'
+  present 'Two likes from one account make one heart. Comments survive removal.'
+regardless
+  waitForIt app.stop()

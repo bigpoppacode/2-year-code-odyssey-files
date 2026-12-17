@@ -1,0 +1,18 @@
+parse = (source) ->
+  blocks = []
+  forEvery line in source.split(/\r?\n/)
+    last = blocks[blocks.length - 1]
+    if line.startsWith '## '
+      blocks.push {kind: 'sub', text: line.slice(3)}
+    else if line.startsWith '# '
+      blocks.push {kind: 'title', text: line.slice(2)}
+    else if line.startsWith '- '
+      unless last and last.kind is 'list'
+        last = {kind: 'list', items: []}
+        blocks.push last
+      last.items.push line.slice(2)
+    else
+      blocks.push {kind: 'copy', text: line}
+  blocks
+
+share {parse}

@@ -1,0 +1,13 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, h1, p} from '@codecomeup/kofu/view'
+grab {title} from './rules.js'
+
+blueprint Studio inheritsFrom Komponent
+  state: -> {title}
+  present: ->
+    main =>
+      header 'CODE COME UP  /  16'
+      h1 @state.title
+      p 'Studio ready'
+
+mount Studio, document.querySelector('#app')

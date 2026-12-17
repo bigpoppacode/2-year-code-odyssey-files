@@ -1,0 +1,12 @@
+grab assert from 'node:assert/strict'
+grab {sample, move} from './src/rules.mamba'
+
+start = sample()
+done = move start, 'mix', 2, 'cam'
+ids = (board) -> board[2].map (item) -> item.id
+assert.deepEqual ids(JSON.parse(JSON.stringify(done))), ['host', 'mix', 'cam']
+assert.deepEqual ids(start), ['host', 'cam']
+assert.deepEqual ids(move(done, 'host', 2, 'cam')), ['mix', 'host', 'cam']
+assert.equal move(done, 'cam', 2, 'cam'), done
+assert.deepEqual ids(move(done, 'mix', 2)), ['host', 'cam', 'mix']
+present 'Insertion, reordering and reload passed.'

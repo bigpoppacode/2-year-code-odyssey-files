@@ -1,0 +1,46 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, h2, form, input, label, button, p, span} from '@codecomeup/kofu/view'
+grab {groups, alphabet, generate} from './rules.js'
+
+blueprint Keys inheritsFrom Komponent
+  state: -> {value:'', note:'Choose your alphabet.', pool:''}
+
+  roll: (event) =>
+    event.preventDefault()
+    fields = make FormData event.target
+    pool = alphabet fields.getAll('group'), fields.has('omit')
+    attempt
+      value = generate Number(fields.get('size')), pool
+      @setState {value, pool, note:"#{value.length} characters · Allowed below"}
+    onFail issue
+      @setState {value:'', pool:'', note:issue.message}
+
+  copy: =>
+    attempt
+      waitForIt navigator.clipboard.writeText @state.value
+      @setState {note:'Copied. Replace the clipboard after practice.'}
+    onFail
+      @setState {note:'Clipboard blocked. Select the example and copy manually.'}
+
+  present: ->
+    section =>
+      form {onsubmit:@roll, oninput: => @setState {value:'', pool:'', note:'Generate a new example.'}}, =>
+        label =>
+          span 'Length · 8 to 64'
+          input {name:'size', type:'number', min:8, max:64, required:yes, value:16}
+        div '.buttons', =>
+          forEvery name in Object.keys groups
+            label '.card', =>
+              input {type:'checkbox', name:'group', value:name}
+              span name
+        label =>
+          input {type:'checkbox', name:'omit'}
+          span 'Skip lookalikes · 0 O 1 I l'
+        button 'Generate'
+      div '.highlight.stack', =>
+        h2 @state.value or 'Throwaway example'
+        p {role:'status'}, @state.note
+        p '.pool', @state.pool
+        button {onclick:@copy, disabled:not @state.value}, 'Copy'
+
+mount Keys, document.querySelector('#app')

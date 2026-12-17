@@ -1,0 +1,52 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+app = createApp LESSON_PORT:'0', LESSON_FILE:':memory:'
+attempt
+  address = waitForIt app.start()
+  call = (token, path, data, status = 200) ->
+    headers = {authorization: "Bearer #{token}"}
+    opts = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      opts.method = 'POST'
+      opts.body = JSON.stringify data
+    response = waitForIt fetch "http://127.0.0.1:#{address.port}/api/#{path}", opts
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status} #{JSON.stringify(result)}" if status
+    result
+  enter = (name) ->
+    answer = waitForIt call '', 'enter', {name}
+    answer.token
+  read = (token, route = '') ->
+    answer = waitForIt call token, "desk?page=#{encodeURIComponent(route)}"
+    answer.data
+  send = (token, action, fields = {}, status = 200) ->
+    call token, "edit/#{action}", fields, status
+  waitForIt call '', 'desk', nothing, 401
+  waitForIt call '', 'enter', {name:'Unknown'}, 400
+  ren = waitForIt enter 'Ren'
+  kai = waitForIt enter 'Kai'
+  sol = waitForIt enter 'Sol'
+  waitForIt read ren
+  waitForIt send ren, 'unknown', {time:'2027-03-09T12:00'}, 400
+  present 'Player selection and protected routes passed.'
+  time = '2027-03-09T12:00'
+  waitForIt send kai, 'publish', {time}, 403
+  waitForIt send ren, 'publish', {time}
+  waitForIt send ren, 'publish', {time}, 409
+  results = waitForIt Promise.all [send(kai,'book',{time},0), send(sol,'book',{time},0)]
+  assert.equal results.filter((item) -> item.message is 'See you then.').length, 1
+  a = waitForIt read kai
+  b = waitForIt read sol
+  assert.notEqual a.slots[0].mine, b.slots[0].mine
+  winner = if a.slots[0].mine then kai otherwise sol
+  other = if winner is kai then sol otherwise kai
+  waitForIt send other, 'book', {time}, 409
+  waitForIt send other, 'cancel', {time}, 403
+  waitForIt send winner, 'cancel', {time}
+  again = waitForIt read other
+  assert.equal again.slots[0].open, yes
+  present 'Exactly one winner at noon. Only the winner can release the chair.'
+regardless
+  waitForIt app.stop()

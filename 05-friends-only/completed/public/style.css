@@ -1,0 +1,49 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; background: #100f17; color: #fff7e6;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main { width: min(94%, 990px); margin: auto; padding: 34px 0 }
+h1, h2, p { margin: 0; overflow-wrap: anywhere }
+h1 { font-size: clamp(36px, 6vw, 62px); letter-spacing: -.045em; line-height: 1.25 }
+h2 { margin-bottom: 8px; font-size: 26px; letter-spacing: -.025em }
+p { color: #cbc7dc }
+header { position: relative; overflow: hidden }
+header::after {
+  content: ''; position: absolute; right: 7px; top: 5px;
+  width: 70px; height: 70px; border-radius: 50%;
+  background: #fbd474; box-shadow: -45px 0 #ad96ff, -90px 0 #86dfce;
+}
+.tag { font: bold 13px/1.6 monospace; color: #fbd474; letter-spacing: .09em }
+.notice { min-height: 36px; color: #ffdb9e }
+.layout { display: grid; grid-template-columns: 35% 1fr; gap: 20px; align-items: start }
+section { min-width: 0 }
+.panel { padding: 24px; background: #1f1c2c; border: 1px solid #48425b; border-radius: 22px }
+.entry { max-width: 530px; margin: 0 auto }
+.entry h2 { margin-top: 10px }
+label { display: block; margin: 18px 0 5px; font-size: 14px }
+input, button { font: inherit; color: inherit; padding: 11px 14px; border-radius: 12px }
+input { min-width: 0; width: 100%; border: 1px solid #625c76; background: #13111e }
+input::placeholder { color: #b9b4ce }
+button { border: none; cursor: pointer; background: #403857; font-size: 15px; font-weight: 650 }
+button:disabled { opacity: .65 }
+.gold { background: #fbd474; color: #28192c }
+:focus-visible { outline: 2px solid #91e5d4; outline-offset: 3px }
+.actions, .person, .compose { display: flex; gap: 10px; align-items: center; margin-top: 16px }
+.actions { flex-wrap: wrap }
+.actions + .tag { margin-top: 30px }
+.person { padding-top: 14px; border-top: 1px solid #443c57; justify-content: space-between; flex-wrap: wrap }
+.person strong { overflow-wrap: anywhere }
+.badge, .comment strong { color: #91e5d4 }
+.post { margin-top: 16px; background: #211e2d }
+.post .tag { color: #c4afff }
+.message { color: #fff7e6; font-size: 21px; margin: 10px 0 }
+.comment { border-left: 2px solid #91e5d4; padding: 5px 12px; margin-top: 8px }
+.empty { padding: 26px; text-align: center }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr }
+  main { padding: 18px 0 }
+  header::after { width: 30px; height: 30px; box-shadow: -19px 0 #ad96ff, -38px 0 #86dfce }
+  .panel { padding: 16px }
+  .notice { min-height: 18px }
+}

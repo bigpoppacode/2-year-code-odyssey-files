@@ -1,0 +1,40 @@
+grab {randomBytes} from 'node:crypto'
+grab {problem} from '@codecomeup/wardell'
+
+token = -> randomBytes(16).toString 'hex'
+
+install = (api, now) ->
+  links = make Map()
+  api.post '/files/:seconds', (ctx) ->
+    seconds = Number ctx.params.seconds
+    bytes = ctx.request.body
+    unless Number.isInteger(seconds) and 5 <= seconds <= 600
+      panic problem 400, 'Choose 5–600 whole seconds.'
+    unless Buffer.isBuffer(bytes) and bytes.length > 0
+      panic problem 400, 'Choose a nonempty file.'
+    panic problem 409, 'Restart the workshop to free space.' if links.size >= 24
+    id = token()
+    owner = token()
+    untilMs = now() + seconds * 1000
+    links.set id, {bytes, owner, untilMs, revoked:no}
+    {id, owner, untilMs}
+
+  api.post '/revoke/:id', (ctx) ->
+    row = links.get ctx.params.id
+    unless row and row.owner is ctx.request.body?.owner
+      panic problem 403, 'Only the owner can revoke.'
+    row.revoked = yes
+    row.bytes = nothing
+    {revoked:yes}
+
+  api.get '/download/:id', (ctx) ->
+    row = links.get ctx.params.id
+    panic problem 404, 'Unknown link.' unless row
+    panic problem 410, 'Link revoked. Contact the sender.' if row.revoked
+    if now() >= row.untilMs
+      row.bytes = nothing
+      panic problem 410, 'Link expired. Ask for a new link.'
+    ctx.response.set 'X-Content-Type-Options', 'nosniff'
+    ctx.response.attachment('practice.bin').send row.bytes
+
+share install

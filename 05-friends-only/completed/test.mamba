@@ -1,0 +1,65 @@
+grab assert from 'node:assert/strict'
+grab {randomBytes} from 'node:crypto'
+grab {mkdtempSync, rmSync} from 'node:fs'
+grab {tmpdir} from 'node:os'
+grab {join} from 'node:path'
+grab createApp from './app.mamba'
+
+folder = mkdtempSync join(tmpdir(), 'friends-test-')
+app = createApp SOCIAL_PORT: '0', SOCIAL_FILE: join(folder, 'test.sqlite')
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api"
+  call = (path, status, token, data) ->
+    headers = {}
+    headers.authorization = "Bearer #{token}" if token
+    options = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      options.method = 'POST'
+      options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  enroll = (name) ->
+    password = randomBytes(16).toString 'hex'
+    session = waitForIt call '/register', 200, nothing, {name, password}
+    session.token
+
+  mira = waitForIt enroll 'mira'
+  jay = waitForIt enroll 'jay'
+  lex = waitForIt enroll 'lex'
+  waitForIt call '/board', 401
+  waitForIt call '/posts', 400, mira, {author: 'jay', message: 'Hi'}
+  post = waitForIt call '/posts', 201, mira, {message: 'Who can bring ice?'}
+  path = "/posts/#{post.id}/comments"
+  reply = {message: 'I can bring two bags.'}
+  own = waitForIt call '/board', 200, mira
+  assert.equal own.posts[0].author, 'mira'
+  assert.deepEqual Object.keys(own.people[0]).sort(), ['name', 'status']
+  present 'Author and profile checks passed'
+
+  waitForIt call '/invite/mira', 400, mira, {}
+  waitForIt call '/invite/jay', 201, mira, {}
+  waitForIt call '/invite/mira', 409, jay, {}
+  waitForIt call '/accept/jay', 404, mira, {}
+  pending = waitForIt call '/board', 200, jay
+  assert.deepEqual pending.posts, []
+  waitForIt call path, 404, jay, reply
+  present 'Pending requests grant no access'
+
+  waitForIt call '/accept/mira', 200, jay, {}
+  after = waitForIt call '/board', 200, jay
+  assert.equal after.posts[0].message, 'Who can bring ice?'
+  waitForIt call path, 201, jay, reply
+  updated = waitForIt call '/board', 200, mira
+  assert.deepEqual updated.posts[0].comments, [{author: 'jay', message: reply.message}]
+  outsider = waitForIt call '/board', 200, lex
+  assert.deepEqual outsider.posts, []
+  waitForIt call path, 404, lex, reply
+  present 'Jay can reply and Lex cannot'
+regardless
+  waitForIt app.stop()
+  rmSync folder, {recursive: yes, force: yes}

@@ -1,0 +1,3 @@
+# Start with a prediction. Section 01 replaces this module with the first rules.
+prediction = (answer) -> answer.trim()
+share {prediction}

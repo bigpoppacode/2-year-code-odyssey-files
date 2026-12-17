@@ -1,0 +1,169 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, section, h1, h2, div, p, span, strong, button, form, label, input} from '@codecomeup/kofu/view'
+grab {categories, money, decimal, receipt, save, summarize, restore} from './ledger.js'
+
+storageKey = 'ccu-pocket-ledger-v1'
+pad = (number) -> String(number).padStart(2,'0')
+today = ->
+  now = make Date()
+  "#{now.getFullYear()}-#{pad(now.getMonth()+1)}-#{pad(now.getDate())}"
+
+monthName = (month) ->
+  date = make Date(month + '-01T00:00:00Z')
+  date.toLocaleDateString 'en-US', {month: 'long', year: 'numeric', timeZone: 'UTC'}
+
+draft = (day, item) ->
+  name: item?.name or ''
+  price: if item then decimal(item.amount) otherwise ''
+  day: day
+  category: item?.category or 'Food'
+
+# Keep unreadable data intact and let the learner practice in memory.
+openBook = ->
+  attempt
+    raw = localStorage.getItem storageKey
+    rows = restore raw
+    {rows, raw, temporary: no}
+  onFail
+    {rows: [], raw: nothing, temporary: yes}
+
+blueprint Ledger inheritsFrom Komponent
+  state: ->
+    book = openBook()
+    day = book.rows[0]?.day or today()
+    Object.assign book, {month: day.slice(0,7), fields: draft(day), editing: nothing, note: ''}
+
+  change: (event) =>
+    fields = Object.assign {}, @state.fields
+    fields[event.target.name] = event.target.value
+    @setState {fields, note: ''}
+
+  edit: (item) ->
+    if @state.fields.name or @state.fields.price
+      return unless window.confirm 'Discard the unfinished purchase?'
+    @setState {editing: item, fields: draft(item.day, item), note: ''}
+    document.querySelector('#name').focus()
+
+  cancel: ->
+    @setState {editing: nothing, fields: draft(@state.editing.day), note: ''}
+
+  # Only replace the screen after a successful write.
+  commit: (rows, day, note) ->
+    raw = JSON.stringify rows
+    unless @state.temporary
+      attempt
+        if localStorage.getItem(storageKey) isnt @state.raw
+          return @setState {note: 'Another tab changed this ledger. Copy your draft and reload.'}
+        localStorage.setItem storageKey, raw
+      onFail
+        return @setState {note: 'Could not save. Your entries are unchanged.'}
+    @setState {rows, raw, month: day.slice(0,7), fields: draft(day), editing: nothing, note}
+
+  submit: (event) =>
+    event.preventDefault()
+    fields = @state.fields
+    attempt
+      item = receipt fields.name, fields.price, fields.day, fields.category
+    onFail issue
+      return @setState {note: issue.message}
+    rows = save @state.rows, @state.editing, item
+    note = if @state.editing then 'Purchase updated.' otherwise 'Purchase added.'
+    @commit rows, item.day, note
+
+  remove: ->
+    item = @state.editing
+    return unless window.confirm "Delete #{item.name} for #{money(item.amount)}?"
+    rows = @state.rows.filter (row) -> row isnt item
+    @commit rows, item.day, 'Purchase deleted.'
+
+  # A month button filters the list. An edit follows its date.
+  monthButton: (month) ->
+    attrs =
+      'aria-pressed': month is @state.month
+      disabled: Boolean(@state.editing)
+      onclick: =>
+        fields = @state.fields
+        unless fields.name or fields.price
+          fields = draft(month + '-01')
+        @setState {month, fields, note: ''}
+    button attrs, monthName(month)
+
+  meter: (group, report) ->
+    amount = report.totals[group]
+    percent = if report.total then 100 * amount / report.total otherwise 0
+    div {className: "meter #{group}"}, =>
+      div '.pair', =>
+        span group
+        strong money(amount)
+      div '.rail', =>
+        span {style: "width: #{percent}%"}, ''
+
+  overview: (report) ->
+    months = @state.rows.map (row) -> row.day.slice(0,7)
+    choices = Array.from(make Set(months.concat([@state.month]))).sort().reverse()
+    div '.months', =>
+      forEvery month in choices
+        @monthButton month
+    div '.columns', =>
+      section '.summary', =>
+        p '.tag', 'MONTHLY SPENDING'
+        h2 money(report.total)
+        forEvery group in categories
+          @meter group, report
+      @editor()
+
+  # The form owns a draft until Submit passes validation.
+  editor: ->
+    fields = @state.fields
+    editing = @state.editing
+    form {onsubmit: @submit}, =>
+      h2 (if editing then 'Edit purchase' otherwise 'New purchase')
+      label {for: 'name'}, 'Purchase'
+      input {id: 'name', name: 'name', maxlength: 40, placeholder: 'Lunch', value: fields.name, oninput: @change}
+      div '.fields', =>
+        label =>
+          span 'Amount (USD)'
+          input {name: 'price', inputmode: 'decimal', placeholder: '9.00', value: fields.price, oninput: @change}
+        label =>
+          span 'Date'
+          input {name: 'day', type: 'date', value: fields.day, oninput: @change}
+      p '.tag', 'CATEGORY'
+      div '.groups', =>
+        forEvery group in categories
+          label =>
+            input {type: 'radio', name: 'category', value: group, checked: fields.category is group, onchange: @change}
+            span group
+      div '.actions', =>
+        button '.primary', {type: 'submit'}, (if editing then 'Save changes' otherwise 'Add purchase')
+        if editing
+          button {type: 'button', onclick: => @cancel()}, 'Cancel'
+          button '.delete', {type: 'button', onclick: => @remove()}, 'Delete'
+      p {role: 'status'}, @state.note
+
+  # Give each Edit button its own receipt.
+  line: (item) ->
+    div '.line', =>
+      div =>
+        strong item.name
+        p "#{item.day}  ·  #{item.category}"
+      strong money(item.amount)
+      button {disabled: Boolean(@state.editing), onclick: => @edit item}, 'Edit'
+
+  present: ->
+    report = summarize @state.rows, @state.month
+    main =>
+      header =>
+        h1 'Pocket Ledger'
+        span '.tag', 'CODE COME UP   /   08'
+      if @state.temporary
+        p {role: 'alert'}, 'Storage unavailable or unreadable. Changes last only until reload.'
+      @overview report
+      section '.list', =>
+        h2 "Receipts  /  #{report.visible.length}"
+        unless report.visible.length
+          p '.empty', 'No purchases this month. Add one using the form.'
+        forEvery item in report.visible
+          @line item
+      p '.foot', 'Practice ledger · One browser, one tab · Use fictional purchases.'
+
+mount Ledger, document.querySelector('#app')

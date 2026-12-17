@@ -1,0 +1,41 @@
+grab assert from 'node:assert/strict'
+grab {inspectRound, play, finish, choose} from './src/game.mamba'
+
+# Build rounds through the same guard as a button press.
+round = (squares) -> squares.reduce play, []
+start = [5]
+assert.equal inspectRound(start).turn, 'O'
+forEvery bad in [5, 0, 10, 1.5, '3']
+  assert.equal play(start, bad), start
+assert.deepEqual play(start, 1), [5,1]
+assert.deepEqual start, [5]
+present 'A move spends exactly one turn.'
+
+# A final square can still win.
+won = round [1,4,2,5,3]
+assert.equal inspectRound(won).result, 'X'
+assert.deepEqual inspectRound(won).line, [1,2,3]
+assert.equal play(won, 7), won
+assert.equal inspectRound(round([1,2,3,4,5,6,8,7,9])).result, 'X'
+assert.equal inspectRound(round([1,2,3,5,4,6,8,7,9])).result, 'Draw'
+present 'Wins, draws and the last square passed.'
+
+# Only O can ask for a move.
+assert.equal choose([]), 0
+assert.equal choose(won), 0
+assert.equal choose([1]), 5
+assert.equal choose([5]), 1
+assert.equal choose([5,1,3]), 7
+assert.equal finish(inspectRound([5,1,3,7]).cells, 'X'), 0
+present 'O opens and blocks.'
+
+# Two threats, one turn.
+forkInTheRoad = round [5,1,3,7,2]
+cells = inspectRound(forkInTheRoad).cells
+assert.equal finish(cells, 'X'), 8
+assert.equal finish(cells, 'O'), 4
+assert.equal choose(forkInTheRoad), 4
+finalBoard = inspectRound play(forkInTheRoad, choose(forkInTheRoad))
+assert.equal finalBoard.result, 'O'
+assert.deepEqual finalBoard.line, [1,4,7]
+present 'O takes the win.'

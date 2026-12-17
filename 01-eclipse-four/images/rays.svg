@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 295">
+<rect width="680" height="295" fill="#18181f"/>
+<defs><pattern id="grid" width="47" height="47" patternUnits="userSpaceOnUse" x="20" y="27"><rect x="2" y="2" width="43" height="43" rx="9" fill="#0c0c10"/></pattern></defs>
+<rect x="20" y="27" width="235" height="235" fill="url(#grid)"/>
+<g stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 145H231M55 134L44 145L55 156M220 134L231 145L220 156" stroke="#ffda76"/>
+<path d="M138 51V239M127 62L138 51L149 62M127 228L138 239L149 228" stroke="#5be8d0"/>
+<path d="M44 51L231 239M44 67V51H60M215 239H231V223" stroke="#bfa7ff"/>
+<path d="M44 239L231 51M44 223V239H60M215 51H231V67" stroke="#ff9d8d"/></g>
+<path d="M138 124l21 21-21 21-21-21Z" fill="#ffda76" stroke="#18181f" stroke-width="3"/>
+<g font-family="system-ui,sans-serif" font-size="20" fill="#fff5dc"><text x="293" y="57" font-size="25" font-weight="700">Four lines through one move</text>
+<text x="293" y="95" font-size="15">Step by (row, column) in both directions.</text>
+<g font-family="monospace"><text x="293" y="137" fill="#ffda76">(0, 1)    Across</text><text x="293" y="174" fill="#5be8d0">(1, 0)    Down</text><text x="293" y="211" fill="#bfa7ff">(1, 1)    Down and right</text><text x="293" y="248" fill="#ff9d8d">(1, −1)   Down and left</text></g></g></svg>

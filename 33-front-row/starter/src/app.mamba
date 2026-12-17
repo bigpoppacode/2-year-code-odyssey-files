@@ -1,0 +1,10 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, h2, p} from '@codecomeup/kofu/view'
+
+blueprint Workbench inheritsFrom Komponent
+  present: ->
+    section =>
+      h2 'Ready to build'
+      p "Can you use a screenshot of a ticket twice?"
+
+mount Workbench, document.querySelector('#app')

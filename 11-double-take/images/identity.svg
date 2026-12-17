@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="340" viewBox="0 0 800 340">
+<title>Two Suns in a shuffled deck</title>
+<rect width="800" height="340" fill="#18181c"/>
+<g font-family="sans-serif" fill="#fff9e8">
+<text x="32" y="43" font-weight="bold" font-size="25">What moves when you shuffle?</text>
+<g text-anchor="middle" font-family="monospace" font-size="18" fill="#ffda76">
+<text x="130" y="91">SLOT 3</text><text x="670" y="91">SLOT 7</text></g>
+<g fill="#fff9e8"><rect x="54" y="107" width="152" height="160" rx="15"/><rect x="594" y="107" width="152" height="160" rx="15"/></g>
+<g fill="#ffae16" stroke="#da5900" stroke-width="5"><circle cx="130" cy="165" r="33"/><circle cx="670" cy="165" r="33"/></g>
+<path stroke="#ffda76" d="M206 165H594" stroke-width="2"/><path stroke="#9edffa" stroke-dasharray="6 4" d="M206 236H594" stroke-width="2"/>
+<rect width="200" height="114" x="300" y="143" fill="#18181c"/>
+<g text-anchor="middle" font-size="22" font-weight="bold">
+<text x="400" y="172" fill="#ffda76">Same face</text><text x="400" y="243" fill="#9edffa">Different IDs</text>
+<text x="130" y="243" fill="#192642">ID 1</text><text x="670" y="243" fill="#192642">ID 8</text>
+<text font-weight="normal" x="400" y="310" font-size="19">A slot belongs to the table. The ID travels with the card.</text>
+</g></g></svg>

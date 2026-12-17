@@ -1,0 +1,59 @@
+grab {input, problem, reply} from '@codecomeup/wardell'
+grab {Member, Bond} from './models.mamba'
+
+credentials = input.object
+  name: input.text trim: yes, min: 3, max: 18
+  password: input.password min: 12, maxBytes: 72
+
+# Wardell accounts need an email key. This classroom never sends mail.
+account = (register) -> (ctx) ->
+  {name, password} = ctx.body credentials
+  unless /^[a-z0-9]+$/.test name
+    panic problem 400, 'Use lowercase letters and numbers.'
+  email = "#{name}@example.com"
+  if register
+    attempt
+      user = waitForIt Member.register {name, email, password}
+    onFail issue
+      panic issue unless Member.duplicate issue, 'email'
+      panic problem 409, 'That name is taken. Sign in or choose another.'
+  otherwise
+    user = waitForIt Member.authenticate {email, password}
+    panic problem 401, 'Check your name and password.' unless user
+  token = ctx.auth.issue {user}
+  {token}
+
+# One pair key, two distinct roles.
+pairKey = (a, b) -> [a, b].sort().join ':'
+
+invite = (ctx) ->
+  sender = ctx.user.name
+  recipient = ctx.param 'name'
+  panic problem 400, 'Choose somebody else.' if sender is recipient
+  person = waitForIt Member.findOne name: recipient
+  panic problem 404, 'No such member.' unless person
+  pair = pairKey sender, recipient
+  attempt
+    waitForIt Bond.create {pair, sender, recipient, accepted: no}
+    reply 201, {sent: yes}
+  onFail issue
+    panic issue unless issue.code is 11000
+    panic problem 409, 'Already connected or waiting. Refresh your feed.'
+
+accept = (ctx) ->
+  recipient = ctx.user.name
+  sender = ctx.param 'name'
+  bond = waitForIt Bond.findOne {sender, recipient}
+  panic problem 404, 'No incoming request from that person.' unless bond
+  waitForIt Bond.update bond._id, accepted: yes
+  {accepted: yes}
+
+# Describe each relationship from the signed-in member’s side.
+relationship = (me, name, bonds) ->
+  key = pairKey me, name
+  bond = bonds.find (row) -> row.pair is key
+  return 'Add friend' unless bond
+  return 'Friends' if bond.accepted
+  if bond.sender is me then 'Sent' otherwise 'Accept'
+
+share {account, invite, accept, relationship}

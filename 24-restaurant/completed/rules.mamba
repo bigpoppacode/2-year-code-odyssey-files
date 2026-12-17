@@ -1,0 +1,28 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {tickets: []}
+
+view = (db, me, route) ->
+  tickets = db.tickets.filter (ticket) -> me is 'Ren' or ticket.customer is me
+  {tickets}
+
+edit = (db, me, action, take) ->
+  if action is 'order'
+    panic problem 403, 'Choose a diner.' if me is 'Ren'
+    id = String(101 + db.tickets.length)
+    db.tickets.push {id, customer:me, request:take('request'), status:'Cooking'}
+    return "Ticket #{id} sent."
+  if action in ['ready','pickup']
+    ticket = db.tickets.find (item) -> item.id is take('id')
+    panic problem 404, 'Ticket missing.' unless ticket
+    if action is 'ready'
+      panic problem 403, 'Kitchen only.' unless me is 'Ren'
+      panic problem 409, 'Check the ticket status.' unless ticket.status is 'Cooking'
+      ticket.status = 'Ready'
+      return 'Call the number.'
+    panic problem 403, 'Wrong diner.' unless me is ticket.customer
+    panic problem 409, 'Pickup requires a ready ticket.' unless ticket.status is 'Ready'
+    ticket.status = 'Collected'
+    return 'Enjoy your bowl.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

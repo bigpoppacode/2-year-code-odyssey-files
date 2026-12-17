@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 395" font-family="system-ui,sans-serif" fill="#fff5df">
+<title>Two keypresses, one open turn</title>
+<rect width="840" height="395" rx="20" fill="#151122"/>
+<text x="38" y="43" font-family="monospace" font-size="16" letter-spacing="2" fill="#ffcf68">NIGHT ORCHARD    /    INPUT</text>
+<text x="38" y="91" font-size="32" font-weight="700">What if I press Up, then Left?</text>
+<g stroke="#503c6c" stroke-width="2" stroke-dasharray="4 6">
+<path d="M40 188H400M40 266H400M86 136V320M164 136V320M242 136V320M320 136V320"/>
+</g>
+<g fill="#52dbc3"><rect x="52" y="232" width="68" height="68" rx="19"/><rect x="130" y="232" width="68" height="68" rx="19"/><rect x="208" y="232" width="68" height="68" rx="19"/></g>
+<rect x="286" y="232" width="68" height="68" rx="22" fill="#cdff9a"/>
+<circle cx="333" cy="253" r="6" fill="#171227"/><circle cx="333" cy="279" r="6" fill="#171227"/>
+<rect x="286" y="154" width="68" height="68" rx="22" stroke="#cdff9a" stroke-dasharray="6 5" fill="#23383d"/>
+<path d="M320 244V178M304 194L320 178L336 194" stroke="#ffcf68" stroke-width="6" fill="none"/>
+<path d="M229 253L255 279M229 279L255 253" stroke="#241437" stroke-width="7"/>
+<g font-size="18" text-anchor="middle"><text x="242" y="335">Neck</text><text x="320" y="335">Head</text><text x="320" y="141" fill="#cdff9a">Next</text></g>
+<path d="M426 124V355" stroke="#63527e"/>
+<g font-size="21"><text x="462" y="158" fill="#cdff9a" font-weight="bold">Up gets the turn.</text>
+<text x="462" y="190">The head is still at [7,7].</text>
+<text x="462" y="240" fill="#ffcf68" font-weight="bold">Left has to wait.</text>
+<text x="462" y="272">[6,7] is still the neck.</text>
+<text x="462" y="322" fill="#c5adff">Step to [7,6]. Now press</text>
+<text x="462" y="351" fill="#c5adff">Left again to turn.</text></g>
+</svg>

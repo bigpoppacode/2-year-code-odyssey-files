@@ -1,0 +1,2 @@
+install = (api) -> api.get '/ping', -> {ready: yes}
+share install

@@ -1,0 +1,48 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+clock = {ms:1000}
+app = createApp {port:0}, (-> clock.ms)
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api/"
+  send = (path, data, status = 200, headers = {}) ->
+    options = {headers}
+    if data
+      options.method = 'POST'
+      if Buffer.isBuffer data
+        headers['Content-Type'] = 'application/octet-stream'
+        options.body = data
+      otherwise
+        headers['Content-Type'] = 'application/json'
+        options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  host = waitForIt send 'host', {}
+  code = host.code
+  a = waitForIt send "join/#{code}", {name:'Moss'}
+  b = waitForIt send "join/#{code}", {name:'Fern'}
+  advance = (phase, index, status = 200) ->
+    send "advance/#{code}", {key:host.key, phase, index}, status
+  waitForIt advance 'lobby', -1
+  first = waitForIt send "room/#{code}"
+  assert.equal Object.hasOwn(first,'answer'), no
+  waitForIt advance 'playing', 0, 409
+  clock.ms = 8999
+  waitForIt send "guess/#{code}", {key:a.key, index:0, choice:'Six'}
+  waitForIt send "guess/#{code}", {key:a.key, index:0, choice:'Six'}, 409
+  clock.ms = 9000
+  waitForIt send "guess/#{code}", {key:b.key, index:0, choice:'Six'}, 409
+  waitForIt advance 'playing', 0
+  reveal = waitForIt send "room/#{code}"
+  assert.equal reveal.answer, 'Six'
+  assert.equal Object.hasOwn(reveal,'ranks'), no
+  waitForIt advance 'answer', 0
+  board = waitForIt send "room/#{code}"
+  assert.deepEqual board.ranks.map((row) -> row.score), [1,0]
+  present 'One millisecond separates two correct guesses.'
+regardless
+  waitForIt app.stop()

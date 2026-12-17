@@ -1,0 +1,53 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {homes:[], stays:[]}
+day = 86400000
+
+midnight = (text) ->
+  return NaN unless /^\d{4}-\d{2}-\d{2}$/.test text
+  stamp = Date.parse(text + 'T00:00:00Z')
+  return NaN unless Number.isFinite(stamp) and make Date(stamp).toISOString().slice(0,10) is text
+  stamp
+
+quote = (db, home, start, finish) ->
+  first = midnight start
+  last = midnight finish
+  nights = (last - first) / day
+  return {error:'Choose 1 to 30 nights.'} unless 1 <= nights <= 30
+  stays = db.stays.filter (item) -> item.home is home.id
+  overlaps = stays.some (item) -> start < item.finish and item.start < finish
+  open = []
+  forEvery index in [0...14]
+    date = make Date(first + index * day).toISOString().slice 0,10
+    taken = stays.some (item) -> item.start <= date and date < item.finish
+    open.push date unless taken
+  {start, finish, nights, open, available:not overlaps, cost:nights * home.rate}
+
+view = (db, me, route) ->
+  [id, start, finish] = route.split '/'
+  home = db.homes.find (item) -> item.id is id
+  offer = quote(db, home, start, finish) if home and start and finish
+  mine = db.stays.filter (item) -> item.guest is me
+  {homes:db.homes, home, offer, mine}
+
+edit = (db, me, action, take) ->
+  if action is 'list'
+    rate = Number take('rate')
+    unless Number.isInteger(rate) and 1 <= rate <= 10000
+      panic problem 400, 'Use a nightly rate from $1 to $10000.'
+    id = String(db.homes.length + 1)
+    db.homes.push {id, host:me, name:take('name'), rate}
+    return 'Home listed.'
+  if action is 'book'
+    home = db.homes.find (item) -> item.id is take('id')
+    panic problem 404, 'Home missing.' unless home
+    panic problem 403, 'Choose another host.' if home.host is me
+    start = take 'start'
+    finish = take 'finish'
+    offer = quote db, home, start, finish
+    panic problem 400, offer.error if offer.error
+    panic problem 409, 'Those nights were taken. Refresh.' unless offer.available
+    db.stays.push {home:home.id, name:home.name, guest:me, start, finish, cost:offer.cost}
+    return 'Practice stay reserved.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

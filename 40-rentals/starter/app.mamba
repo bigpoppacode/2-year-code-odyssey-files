@@ -1,0 +1,60 @@
+grab {application, input, problem} from '@codecomeup/wardell'
+grab {randomBytes} from 'node:crypto'
+grab {DatabaseSync} from 'node:sqlite'
+grab {seed, view, edit} from './rules.mamba'
+
+# One process, one tiny classroom. BEGIN IMMEDIATE locks before reading.
+createApp = (settings = process.env) ->
+  db = make DatabaseSync(settings.LESSON_FILE or 'practice.sqlite')
+  db.exec 'CREATE TABLE IF NOT EXISTS desk (id INTEGER PRIMARY KEY, data TEXT)'
+  db.prepare('INSERT OR IGNORE INTO desk VALUES (1, ?)').run JSON.stringify(seed())
+  read = ->
+    stored = JSON.parse db.prepare('SELECT data FROM desk WHERE id = 1').get().data
+    if Object.keys(stored).length then stored otherwise seed()
+  save = db.prepare 'UPDATE desk SET data = ? WHERE id = 1'
+  app = application host: '127.0.0.1', port: Number(settings.LESSON_PORT ? 4640)
+  sessions = make Map()
+  app.use (req, res, next) ->
+    res.set 'Cache-Control', 'no-store'
+    next()
+
+  # Any visitor can play any part here. Never expose this cast picker.
+  app.post '/api/enter', (ctx) ->
+    {name} = ctx.body input.object name: input.text()
+    panic problem 400, 'Choose a player.' unless name in ['Ren','Kai','Sol']
+    token = randomBytes(24).toString 'hex'
+    sessions.set "Bearer #{token}", name
+    {token}
+
+  actor = (ctx) ->
+    name = sessions.get ctx.headers.authorization
+    panic problem 401, 'Choose a player to continue.' unless name
+    name
+
+  app.get '/api/desk', (ctx) ->
+    me = actor ctx
+    route = String(ctx.query.page or '').slice 0, 300
+    {me, data: view(read(), me, route)}
+
+  app.post '/api/edit/:action', (ctx) ->
+    me = actor ctx
+    take = (key, limit = 100) ->
+      raw = ctx.request.body?[key]
+      unless typeof raw is 'string' and raw.trim() and raw.length <= limit
+        panic problem 400, "Check #{key} (1–#{limit} characters)."
+      raw.trim()
+    db.exec 'BEGIN IMMEDIATE'
+    attempt
+      state = read()
+      result = edit state, me, ctx.param('action'), take
+      save.run JSON.stringify(state)
+      db.exec 'COMMIT'
+      {message: result}
+    onFail issue
+      db.exec 'ROLLBACK'
+      panic issue
+
+  app.frontend 'public', fallback: 'index.html'
+  app
+
+share createApp

@@ -1,0 +1,13 @@
+grab assert from 'node:assert/strict'
+grab {shelf} from './src/rules.mamba'
+
+assert.deepEqual shelf([]), []
+rows = shelf ['eggs','bread','bread'], ' TOAST '
+assert.equal rows.length, 2
+assert.equal rows[0].dish.title, 'Egg toast'
+assert.deepEqual rows[0].gaps, []
+assert.deepEqual rows[1].gaps, ['milk']
+full = shelf ['eggs','bread','Milk'], 'French'
+assert.deepEqual full[0].gaps, []
+assert.deepEqual shelf(['eggs','bread'], 'pasta'), []
+present 'Two kinds of toast. One missing milk.'

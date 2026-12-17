@@ -1,0 +1,32 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  meal: (item, kitchen) ->
+    id = item.id
+    div '.card', {key:id}, =>
+      p '.tag', "Rice bowl / #{item.customer}"
+      h2 "№ #{id}"
+      p item.request
+      strong item.status
+      if kitchen and item.status is 'Cooking'
+        @act "Ready #{id}", 'ready', {id}
+      if not kitchen and item.status is 'Ready'
+        @act "Collect #{id}", 'pickup', {id}
+
+  screen: (data, me, route) ->
+    kitchen = me is 'Ren'
+    div '.paper', =>
+      p '.tag', 'Lunch service / Ren runs the kitchen'
+      h2 if kitchen then 'Kitchen tickets' otherwise 'Your pickup counter'
+    unless kitchen
+      div '.card', =>
+        @compose 'Order rice bowl', 'order', =>
+          @field 'How would you like it?', 'request', {placeholder:'Extra lime, no onions…'}
+    p 'Waiting for the first order.' unless data.tickets.length
+    div '.tiles', =>
+      forEvery item in data.tickets
+        @meal item, kitchen
+
+mount Lesson, document.querySelector('#app')

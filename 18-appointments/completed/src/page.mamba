@@ -1,0 +1,32 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  slot: (item, me) ->
+    time = item.time
+    div '.card', {key:time}, =>
+      p '.tag', time.slice(0,10)
+      h2 time.slice(11)
+      if item.mine
+        @act 'Cancel', 'cancel', {time}
+      else if item.open and me isnt 'Ren'
+        @act 'Reserve', 'book', {time}
+      otherwise
+        strong if item.open then 'Available' otherwise 'Reserved'
+
+  screen: (data, me, route) ->
+    div '.paper', =>
+      p '.tag', 'Barber / Ren · shop time'
+      h2 'Cut calendar'
+      p 'One chair per start time. Kai and Sol can reserve.'
+    if me is 'Ren'
+      div '.card', =>
+        @compose 'Publish time', 'publish', =>
+          @field 'Appointment', 'time', {type:'datetime-local'}
+    p 'Ren has no times posted yet.' unless data.slots.length
+    div '.tiles', =>
+      forEvery item in data.slots
+        @slot item, me
+
+mount Lesson, document.querySelector('#app')

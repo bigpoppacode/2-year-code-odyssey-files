@@ -1,0 +1,19 @@
+grab {problem} from '@codecomeup/wardell'
+rooms = ['Studio','Lounge']
+seed = -> {messages: []}
+
+view = (db, me, route) ->
+  room = if route in rooms then route otherwise 'Studio'
+  messages = db.messages.filter (line) -> line.room is room
+  {room, rooms, messages}
+
+edit = (db, me, action, take) ->
+  if action is 'send'
+    room = take 'room'
+    panic problem 400, 'Choose a room.' unless room in rooms
+    id = db.messages.length + 1
+    db.messages.push {id, room, by: me, text: take('text', 240)}
+    return 'Delivered.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

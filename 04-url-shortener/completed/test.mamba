@@ -1,0 +1,45 @@
+grab assert from 'node:assert/strict'
+grab {mkdtempSync, rmSync} from 'node:fs'
+grab {tmpdir} from 'node:os'
+grab {join} from 'node:path'
+grab createApp from './app.mamba'
+
+folder = mkdtempSync join(tmpdir(), 'link-test-')
+app = createApp LINK_PORT: '0', LINK_FILE: join(folder, 'test.sqlite')
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}"
+  target = 'https://kofu.codecomeup.com/docs/components/'
+  save = (slug, url) ->
+    fetch "#{root}/api/links",
+      method: 'POST'
+      headers: {'Content-Type': 'application/json'}
+      body: JSON.stringify {slug, target: url}
+  visit = (method = 'GET') ->
+    fetch "#{root}/go/class", {method, redirect: 'manual'}
+  count = ->
+    response = waitForIt fetch "#{root}/api/links/class"
+    (waitForIt response.json()).visits
+
+  assert.equal (waitForIt save('class', target)).status, 201
+  assert.equal (waitForIt save('class', 'https://codecomeup.com/')).status, 409
+  assert.equal (waitForIt save('bad name', target)).status, 400
+  assert.equal (waitForIt save('other', 'https://example.org/')).status, 400
+  assert.equal (waitForIt fetch "#{root}/go/absent").status, 404
+  present 'Creation, conflicts and validation passed'
+
+  assert.equal (waitForIt visit 'HEAD').status, 302
+  assert.equal (waitForIt count()), 0
+  first = waitForIt visit()
+  assert.equal first.status, 302
+  assert.equal first.headers.get('location'), target
+  assert.equal first.headers.get('cache-control'), 'no-store'
+  assert.equal (waitForIt count()), 1
+  pair = waitForIt Promise.all [visit(), visit()]
+  assert.equal pair[0].status, 302
+  assert.equal pair[1].status, 302
+  assert.equal (waitForIt count()), 3
+  present 'Redirect and concurrent count passed'
+regardless
+  waitForIt app.stop()
+  rmSync folder, {recursive: yes, force: yes}

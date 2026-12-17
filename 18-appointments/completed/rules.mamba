@@ -1,0 +1,32 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {slots: []}
+
+view = (db, me, route) ->
+  slots = db.slots.map (slot) ->
+    {time:slot.time, open: not slot.guest, mine:slot.guest is me}
+  {slots}
+
+edit = (db, me, action, take) ->
+  time = take 'time'
+  slot = db.slots.find (item) -> item.time is time
+  if action is 'publish'
+    panic problem 403, 'Only Ren manages the calendar.' unless me is 'Ren'
+    unless /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(time) and Number.isFinite(Date.parse(time + 'Z')) and make Date(time + 'Z').toISOString().slice(0,16) is time
+      panic problem 400, 'Pick a calendar time.'
+    panic problem 409, 'Already listed.' if slot
+    db.slots.push {time, guest:''}
+    db.slots.sort (a,b) -> a.time.localeCompare b.time
+    return 'Time published.'
+  if action in ['book','cancel']
+    panic problem 404, 'Time missing.' unless slot
+    panic problem 403, 'Choose a client.' if me is 'Ren'
+    if action is 'book'
+      panic problem 409, 'Just taken. Choose another.' if slot.guest
+      slot.guest = me
+      return 'See you then.'
+    panic problem 403, 'Only the client can cancel.' unless slot.guest is me
+    slot.guest = ''
+    return 'Time released.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

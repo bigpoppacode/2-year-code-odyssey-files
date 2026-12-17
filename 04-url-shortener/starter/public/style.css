@@ -1,0 +1,36 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh; color: #fff6e5; background: #0d0c11;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main { width: min(92%, 580px); margin: auto; padding: 6vh 0 }
+p, h1 { margin: 0 }
+.tag { font: bold 12px monospace; letter-spacing: .15em; color: #ffda76 }
+h1 { font-size: clamp(36px, 8vw, 58px); letter-spacing: -.04em }
+.intro, .target { color: #c9c3d4 }
+form, .ticket { border: 1px solid #474050; border-radius: 22px; background: #191821 }
+form { padding: 22px; margin-top: 24px }
+label { display: block; margin-bottom: 6px; font-weight: 600 }
+input, button { min-width: 0; border-radius: 10px; font: inherit; padding: 12px }
+input { width: 100%; background: #0e0d14; color: inherit; border: 1px solid #645c71 }
+#target { margin-bottom: 16px }
+.path, .buttons, .ticket { display: flex; align-items: center; gap: 10px }
+.path strong, a { color: #93e9d9 }
+.buttons { margin-top: 22px; flex-wrap: wrap }
+button { flex: 1 0 auto; background: #373243; color: inherit; border: 0; font-weight: 700; cursor: pointer }
+button:first-child { background: #ffda76; color: #23190a }
+button:disabled { opacity: .6 }
+:focus-visible { outline: 2px solid white; outline-offset: 2px }
+.notice { padding: 16px 4px; color: #ffda76 }
+.ticket { padding: 20px; background: linear-gradient(120deg, #22202a, #241f31) }
+.address { flex: 1; min-width: 0; overflow-wrap: anywhere }
+a { display: inline-block; margin: 10px 0; font-weight: 650 }
+.target { font-size: 14px }
+.total { text-align: center; border-left: 1px dashed #92899e; padding-left: 18px }
+.total strong { font-size: 38px }
+@media (max-width: 480px) {
+  main { padding: 18px 0 }
+  .ticket, form { padding: 14px }
+  .ticket { display: block }
+  .total { border: none; padding: 0; display: flex; align-items: center; gap: 10px }
+}

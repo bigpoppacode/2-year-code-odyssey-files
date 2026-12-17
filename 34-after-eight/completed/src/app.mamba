@@ -1,0 +1,94 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, span, strong, h2, p, a, form, label, input, button, img} from '@codecomeup/kofu/view'
+
+request = (path, data, headers = {}) ->
+  options = {headers}
+  if data
+    options.method = 'POST'
+    if data instanceof File
+      headers['Content-Type'] = 'application/octet-stream'
+      options.body = data
+    otherwise
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify data
+  response = waitForIt fetch "/api/#{path}", options
+  result = waitForIt response.json()
+  panic make Error(result.msg or 'Request failed.') unless response.ok
+  result
+
+blueprint Quiz inheritsFrom Komponent
+  state: -> {view:nothing, note:''}
+
+  komponentDidMount: ->
+    @timer = setInterval @sync, 500
+
+  komponentWillUnmount: ->
+    clearInterval @timer
+
+  sync: =>
+    return unless @session and not @loading
+    @loading = yes
+    attempt
+      view = waitForIt request "room/#{@session.code}"
+      @setState {view}
+    onFail issue
+      @setState {note:issue.message}
+    regardless
+      @loading = no
+
+  enter: (path, name) ->
+    attempt
+      @session = waitForIt request path, {name}
+      @host = path is 'host'
+      @setState {note:''}
+      @sync()
+    onFail issue
+      @setState {note:issue.message}
+
+  join: (event) =>
+    event.preventDefault()
+    data = make FormData event.target
+    code = data.get('code').trim().toUpperCase()
+    @enter "join/#{encodeURIComponent(code)}", data.get('name')
+
+  act: (path, view, choice) ->
+    data = {key:@session.key, phase:view.phase, index:view.index, choice}
+    attempt
+      result = waitForIt request "#{path}/#{@session.code}", data
+      @setState {note:result.note}
+      @sync()
+    onFail issue
+      @setState {note:issue.message}
+
+  room: (view) ->
+    h2 if view.phase is 'lobby' then "Room #{@session.code}" otherwise "Round #{view.index + 1}"
+    p "Players · #{view.names.join(', ') or 'Waiting for friends'}"
+    if view.phase is 'playing'
+      strong '.highlight', "#{view.seconds} seconds · #{view.prompt}"
+      unless @host
+        div '.buttons', =>
+          view.choices.forEach (choice) =>
+            button {onclick: => @act 'guess', view, choice}, choice
+    if view.answer
+      strong "Correct answer · #{view.answer}"
+    if view.ranks
+      forEvery row in view.ranks
+        p '.card', "#{row.rank}. #{row.name} · #{row.score}"
+    if @host and not (view.last and view.phase is 'scores')
+      labels = {lobby:'Start round', playing:'Reveal answer', answer:'Show scores', scores:'Start round'}
+      button {onclick: => @act 'advance', view}, labels[view.phase]
+
+  present: ->
+    section =>
+      p {role:'status'}, @state.note
+      if @state.view
+        @room @state.view
+      otherwise
+        button {onclick: => @enter 'host', ''}, 'Host quiz'
+        form '.card', {onsubmit:@join}, =>
+          h2 'Join friends'
+          input {name:'code', placeholder:'Room code', 'aria-label':'Room code', required:yes}
+          input {name:'name', placeholder:'Name', 'aria-label':'Name', required:yes}
+          button 'Join'
+
+mount Quiz, document.querySelector('#app')

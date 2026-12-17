@@ -1,0 +1,15 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, h1, p, button} from '@codecomeup/kofu/view'
+
+# The starter proves that a click reaches Kofu before you write the application.
+blueprint WarmUp inheritsFrom Komponent
+  state: -> {ready: no}
+  present: ->
+    main =>
+      h1 'Match Point'
+      p 'Would you block me or win the game?'
+      button {onclick: => @setState {ready: yes}}, 'Make a prediction'
+      if @state.ready
+        p 'Write down your answer. Compare it with the result after the build.'
+
+mount WarmUp, document.querySelector('#app')

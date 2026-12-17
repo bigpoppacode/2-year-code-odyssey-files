@@ -1,0 +1,55 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, h2, p, span, ul, li, input, textarea, button, label} from '@codecomeup/kofu/view'
+grab {parse} from './rules.js'
+
+blueprint Editor inheritsFrom Komponent
+  state: -> {source: "# Night Shift\nA field guide to the show.\n## Gear\n- Mic\n- Cable"}
+
+  save: ->
+    file = make Blob [@state.source], {type: 'text/markdown;charset=utf-8'}
+    link = document.createElement 'a'
+    link.href = URL.createObjectURL file
+    link.download = 'notes.md'
+    link.click()
+    setTimeout (-> URL.revokeObjectURL link.href), 1000
+
+  openFile: (event) ->
+    picker = event.target
+    file = picker.files[0]
+    return unless file
+    source = waitForIt file.text()
+    picker.value = ''
+    @setState {source}
+
+  renderBlock: (block) ->
+    if block.kind is 'title'
+      h1 block.text
+    else if block.kind is 'sub'
+      h2 block.text
+    else if block.kind is 'list'
+      ul -> block.items.forEach (item) -> li item
+    else
+      p block.text
+
+  present: ->
+    main =>
+      header =>
+        span 'Code Come Up  /  12'
+        span 'Markdown studio'
+      div '.row', =>
+        h1 'Margin Notes'
+        button '.primary', {onclick: => @save()}, 'Save .md'
+      div '.panes', =>
+        div '.card', =>
+          label '.tag', {for: 'source'}, 'Source'
+          textarea '#source', {value: @state.source, oninput: (e) => @setState {source: e.target.value}}
+        div '.card.paper', =>
+          span '.tag', 'Preview'
+          parse(@state.source).forEach (block) => @renderBlock block
+      div '.row', =>
+        label =>
+          span 'Open .md  '
+          input {type: 'file', accept: '.md,.txt,.markdown', onchange: (e) => @openFile e}
+        span '.hint', 'Opening a file replaces this draft.'
+
+mount Editor, document.querySelector('#app')

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 412" font-family="system-ui,sans-serif" fill="#fff8e8">
+<title>After Next, only the new player can update Side A</title>
+<rect width="840" height="412" rx="18" fill="#192e38"/>
+<text x="42" y="46" fill="#ffca64" font-family="monospace" font-size="16" letter-spacing="3">SIDE A   /   EVENTS</text>
+<text x="42" y="98" font-size="31" font-weight="700">Next starts a new conversation.</text>
+<g font-size="19" text-anchor="middle">
+<rect x="37" y="138" width="218" height="76" rx="12" fill="#334351"/>
+<text x="146" y="169">Late Checkout</text><text x="146" y="194" font-size="16">old player</text>
+<rect x="37" y="244" width="218" height="76" rx="12" fill="#ffca64"/>
+<text x="146" y="275" fill="#192e38">Window Seat</text><text x="146" y="300" fill="#192e38" font-size="16">current player</text>
+<path d="M255 187H534" stroke="#ff8968" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M529 176L551 198M529 198L551 176" stroke="#ff8968" stroke-width="5"/>
+<path d="M255 293H583M568 281L583 293L568 305" stroke="#79ebcc" stroke-width="4" fill="none"/>
+<text x="399" y="170">late pause event</text><text x="413" y="276">playing event</text>
+<text x="691" y="194" fill="#ff8968">Ignore it</text>
+<rect x="605" y="244" width="172" height="76" rx="12" fill="#79ebcc"/>
+<text x="691" y="289" fill="#192e38" font-weight="700">Playing</text>
+<text x="420" y="373" font-family="monospace">Does the event belong to the current player?</text>
+</g>
+</svg>

@@ -1,0 +1,21 @@
+grab assert from 'node:assert/strict'
+grab {puzzle, solution, row, col, box, conflicts, solved, enter, hint} from './src/rules.mamba'
+
+assert.notEqual row(2), row(9)
+assert.notEqual col(2), col(9)
+assert.equal box(2), box(9)
+wrong = enter puzzle, 2, 6
+flags = conflicts wrong
+assert.equal flags[2], yes
+assert.equal flags[9], yes
+assert.equal flags.filter(Boolean).length, 2
+assert.equal conflicts(enter(puzzle, 2, 7))[2], yes
+assert.equal conflicts(enter(puzzle, 2, 8))[2], yes
+assert.equal enter(wrong, 9, 0), wrong
+assert.equal hint(wrong, 2)[2], 4
+assert.equal hint(wrong, 9)[9], 6
+assert.equal solved(enter(solution, 2, 0)), no
+assert.equal solved(enter(solution, 2, 5)), no
+assert.equal solved(solution), yes
+assert.equal puzzle[2], 0
+present 'Rows, columns, boxes, clues and completion passed.'

@@ -1,0 +1,36 @@
+:root{--bg:#f7e8b9;--ink:#322353;--accent:#b6df97;--paper:#fffdf5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.48 system-ui,sans-serif}
+main{width:min(880px,94%);margin:2em auto}
+header,footer,.eyebrow{font:700 .8rem/1.5 monospace;text-transform:uppercase;letter-spacing:.12em}
+header,footer,.row,.cover{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:14px}
+footer{padding:20px 0;font-size:.7rem}
+.cover{padding:26px 0 30px;flex-wrap:nowrap}
+svg{width:18%;flex-shrink:0;fill:var(--ink)}
+h1,h2,h3,p{margin:0}
+h1{font:900 clamp(3rem,8vw,5.6rem)/1 Georgia,serif;letter-spacing:-.065em}
+.cover p{margin-top:.6rem}
+section:not(.cover),.card{padding:clamp(16px,3.6vw,32px);background:var(--paper);border:2px solid;border-radius:20px;box-shadow:0 5px var(--ink)}
+section:not(.cover),.grid,.stack,form{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.card{box-shadow:none;padding:16px;border-radius:14px}
+.highlight,.card.hot,button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.highlight{padding:18px;border-radius:12px}
+h2{font:700 1.75rem/1.12 Georgia,serif;letter-spacing:-.03em}
+strong{font-size:1.3rem}
+a{color:inherit;font-weight:bold;text-underline-offset:4px}
+button,input,textarea,.action{font:inherit;color:inherit;border:1.5px solid var(--ink);border-radius:10px;padding:10px 14px;background:var(--paper);max-width:100%}
+input,textarea{width:100%;min-width:0}
+input[type=checkbox]{width:auto;accent-color:var(--ink);transform:scale(1.25);margin-right:.65rem}
+button,.action{font-weight:bold;cursor:pointer;background:var(--ink);color:var(--paper);text-decoration:none;text-align:center}
+button:hover,.action:hover{box-shadow:0 3px var(--accent);transform:translateY(-1px)}
+button:disabled{opacity:.6;cursor:default}
+.light{background:transparent;color:var(--ink)}
+label{display:block;font-weight:600}
+.buttons{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+[role=status]{font-weight:600}
+[role=status]:empty{display:none}
+p,strong,a,span,h2{overflow-wrap:anywhere}
+video,img{max-width:100%;border-radius:12px}
+@media(max-width:520px){body{font-size:16px}main{margin:1em auto}svg{display:none}header{font-size:.65rem}.cover{padding:20px 0}h1{font-size:2.8rem}}

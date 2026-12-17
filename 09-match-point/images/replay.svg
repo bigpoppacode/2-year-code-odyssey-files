@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 404" width="800" height="404" fill="#fffae5" font-family="system-ui, sans-serif">
+<rect width="800" height="404" rx="16" fill="#111635"/>
+<text x="36" y="41" font-size="15" letter-spacing="2" fill="#51efd0">MATCH POINT   /   MOVE ORDER</text>
+<text x="36" y="89" font-size="34" font-weight="800">Which turn? Which square?</text>
+<g stroke="#454f84" fill="#202957"><rect x="524" y="124" width="230" height="230" rx="16"/><path d="M601 124V354M677 124V354M524 201H754M524 277H754"/></g>
+<g text-anchor="middle" font-family="monospace" font-size="24">
+<g fill="#c3d0ff"><text x="640" y="171">2</text><text x="563" y="248">4</text><text x="716" y="248">6</text><text x="563" y="323">7</text><text x="640" y="323">8</text><text x="716" y="323">9</text></g>
+<g font-size="52" font-weight="bold" fill="#ff896c"><text x="563" y="181" fill="#51efd0">O</text><text x="640" y="258">X</text><text x="716" y="181">X</text></g></g>
+<g font-size="19"><text x="36" y="157">Move index</text><text x="36" y="215">Mark</text><text x="36" y="273">Square</text><text x="36" y="337">The first move lives at index 0.</text><text x="36" y="366">Its value, 5, points to the center.</text></g>
+<g fill="#202957" stroke="#454f84"><rect x="184" y="126" width="74" height="170" rx="12"/><rect x="267" y="126" width="74" height="170" rx="12"/><rect x="350" y="126" width="74" height="170" rx="12"/></g>
+<g font-family="monospace" font-size="26" text-anchor="middle"><text x="221" y="159">0</text><text x="304" y="159">1</text><text x="387" y="159">2</text><text x="221" y="218" fill="#ff896c">X</text><text x="304" y="218" fill="#51efd0">O</text><text x="387" y="218" fill="#ff896c">X</text><text x="221" y="274">5</text><text x="304" y="274">1</text><text x="387" y="274">3</text></g>
+<path d="M446 212H499M485 198L499 212 485 226" fill="none" stroke="#51efd0" stroke-width="4"/></svg>

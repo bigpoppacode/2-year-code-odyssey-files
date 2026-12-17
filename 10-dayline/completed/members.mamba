@@ -1,0 +1,43 @@
+grab {input, problem, reply} from '@codecomeup/wardell'
+grab {Member, Follow} from './models.mamba'
+
+credentials = input.object
+  name: input.text trim: yes, min: 3, max: 18
+  password: input.password min: 12, maxBytes: 72
+
+# Wardell accounts need an email key. This classroom never sends mail.
+account = (register) -> (ctx) ->
+  {name, password} = ctx.body credentials
+  unless /^[a-z0-9]+$/.test name
+    panic problem 400, 'Use lowercase letters and numbers.'
+  email = "#{name}@example.com"
+  if register
+    attempt
+      user = waitForIt Member.register {name, email, password}
+    onFail issue
+      panic issue unless Member.duplicate issue, 'email'
+      panic problem 409, 'That name is taken. Sign in or choose another.'
+  otherwise
+    user = waitForIt Member.authenticate {email, password}
+    panic problem 401, 'Check your name and password.' unless user
+  token = ctx.auth.issue {user}
+  {token}
+
+# A repeated click requests the same state. It never flips the arrow.
+setFollow = (wanted) -> (ctx) ->
+  reader = ctx.user.name
+  writer = ctx.param 'name'
+  panic problem 400, 'Pick another writer.' if reader is writer
+  member = waitForIt Member.findOne name: writer
+  panic problem 404, 'Writer not found.' unless member
+  existing = waitForIt Follow.findOne {reader, writer}
+  if wanted and not existing
+    attempt
+      waitForIt Follow.create {reader, writer}
+    onFail issue
+      panic issue unless issue.code is 11000
+  if not wanted and existing
+    waitForIt Follow.delete existing._id
+  {following: wanted}
+
+share {account, setFollow}

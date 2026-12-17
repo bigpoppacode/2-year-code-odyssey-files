@@ -1,0 +1,89 @@
+grab {randomBytes} from 'node:crypto'
+grab {problem} from '@codecomeup/wardell'
+
+token = -> randomBytes(16).toString 'hex'
+
+install = (api, now) ->
+  quiz = [
+    {prompt:'How many sides does a hexagon have?', choices:['Five','Six','Eight'], answer:'Six'}
+    {prompt:'Which planet is closest to the Sun?', choices:['Mars','Venus','Mercury'], answer:'Mercury'}
+  ]
+  rooms = make Map()
+  api.post '/host', ->
+    code = token().slice(0,6).toUpperCase()
+    panic problem 409, 'Please try again.' if rooms.has code
+    host = token()
+    rooms.set code, {host, players:[], phase:'lobby', index:-1, deadline:0}
+    {code, key:host}
+
+  locate = (ctx) ->
+    room = rooms.get ctx.params.code
+    panic problem 404, 'Check the room code.' unless room
+    room
+
+  api.post '/join/:code', (ctx) ->
+    room = locate ctx
+    name = String(ctx.request.body?.name or '').trim()
+    unless room.phase is 'lobby' and /^[a-zA-Z]{1,14}$/.test(name)
+      panic problem 400, 'Join before play with 1–14 letters.'
+    if room.players.some (player) -> player.name is name
+      panic problem 409, 'Choose another name.'
+    key = token()
+    room.players.push {name, key, score:0, choice:''}
+    {code:ctx.params.code, key}
+
+  api.post '/advance/:code', (ctx) ->
+    room = locate ctx
+    data = ctx.request.body or {}
+    panic problem 403, 'Host only.' unless data.key is room.host
+    unless data.phase is room.phase and data.index is room.index
+      panic problem 409, 'Wait for the latest screen.'
+    if room.phase is 'playing'
+      panic problem 409, 'Wait for the buzzer.' if now() < room.deadline
+      room.phase = 'answer'
+    else if room.phase is 'answer'
+      room.phase = 'scores'
+    otherwise
+      unless room.players.length and room.index + 1 < quiz.length
+        panic problem 409, 'Check the players and rounds.'
+      room.index += 1
+      room.phase = 'playing'
+      room.deadline = now() + 8000
+      forEvery player in room.players
+        player.choice = ''
+    {note:'Room updated.'}
+
+  api.post '/guess/:code', (ctx) ->
+    received = now()
+    room = locate ctx
+    data = ctx.request.body or {}
+    player = room.players.find (row) -> row.key is data.key
+    panic problem 403, 'Players only.' unless player
+    unless room.phase is 'playing' and data.index is room.index and received < room.deadline
+      panic problem 409, 'Too late. That round is closed.'
+    panic problem 409, 'Already answered.' if player.choice
+    question = quiz[room.index]
+    panic problem 400, 'Unknown answer.' unless question.choices.includes data.choice
+    player.choice = data.choice
+    player.score += 1 if player.choice is question.answer
+    {note:"Locked in · #{player.choice}"}
+
+  api.get '/room/:code', (ctx) ->
+    room = locate ctx
+    question = quiz[room.index]
+    names = room.players.map (player) -> player.name
+    seconds = Math.max 0, Math.ceil((room.deadline - now()) / 1000)
+    view = {names, seconds, phase:room.phase, index:room.index, last:room.index is quiz.length - 1}
+    if room.phase is 'playing'
+      view.prompt = question.prompt
+      view.choices = question.choices
+    if room.phase in ['answer','scores']
+      view.answer = question.answer
+    if room.phase is 'scores'
+      order = room.players.slice().sort (a,b) -> b.score - a.score
+      view.ranks = order.map (player) ->
+        rank = order.findIndex (other) -> other.score is player.score
+        {rank:rank + 1, name:player.name, score:player.score}
+    view
+
+share install

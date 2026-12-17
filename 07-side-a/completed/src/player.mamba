@@ -1,0 +1,154 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, section, div, h1, h2, p, span, button, label, input} from '@codecomeup/kofu/view'
+grab {clock, seekTo, toFront, neighbor} from './queue.js'
+
+empty = ->
+  tracks: []
+  current: nothing
+  elapsed: 0
+  duration: 0
+  playing: no
+  status: 'No track selected'
+  hint: ''
+
+blueprint Deck inheritsFrom Komponent
+  state: -> empty()
+
+  add: (files) ->
+    batch = []
+    forEvery file in Array.from(files)
+      if file.type.startsWith('audio/') or /\.(wav|mp3|ogg|m4a|flac)$/i.test(file.name)
+        batch.push {file, name: file.name}
+    hint = if batch.length is files.length then '' otherwise 'Skipped a file. Try WAV or MP3.'
+    @setState {tracks: @state.tracks.concat(batch), hint}
+    @select batch[0], no if batch.length and not @state.current
+
+  pick: (event) =>
+    @add event.target.files
+    event.target.value = ''
+
+  drop: (event) =>
+    event.preventDefault()
+    @add event.dataTransfer.files
+
+  # Release the old source before attaching a new one.
+  release: ->
+    old = @audio
+    return unless old
+    @audio = nothing
+    old.pause()
+    old.removeAttribute 'src'
+    old.load()
+    URL.revokeObjectURL @url
+
+  komponentWillUnmount: -> @release()
+
+  clear: ->
+    @release()
+    @setState empty()
+
+  select: (entry, autoplay) ->
+    return unless entry
+    @release()
+    audio = make Audio()
+    @audio = audio
+    @url = URL.createObjectURL entry.file
+    @setState {current: entry, elapsed: 0, duration: 0, playing: no, status: 'Loading'}
+    audio.onloadedmetadata = =>
+      return unless audio is @audio
+      status = if audio.paused then 'Ready' otherwise 'Playing'
+      @setState {duration: audio.duration, status}
+    audio.ontimeupdate = =>
+      @setState {elapsed: audio.currentTime} if audio is @audio
+    audio.onplaying = =>
+      @setState {playing: yes, status: 'Playing'} if audio is @audio
+    audio.onpause = =>
+      @setState {playing: no, status: 'Paused'} if audio is @audio
+    audio.onended = =>
+      return unless audio is @audio
+      upcoming = neighbor @state.tracks, @state.current, 1
+      if upcoming
+        @select upcoming, yes
+      otherwise
+        @setState {playing: no, status: 'Queue finished'}
+    audio.onerror = =>
+      @setState {playing: no, status: 'Cannot play this file'} if audio is @audio
+    audio.src = @url
+    @play() if autoplay
+
+  # Ask the media element to play. It can say no.
+  play: ->
+    audio = @audio
+    attempt
+      waitForIt audio.play()
+    onFail issue
+      return unless audio is @audio
+      return if issue.name is 'AbortError'
+      status = if issue.name is 'NotAllowedError' then 'Press Play to start' otherwise 'Cannot play this file'
+      @setState {playing: no, status}
+
+  toggle: ->
+    return unless @audio
+    if @audio.paused then @play() otherwise @audio.pause()
+
+  seek: (event) =>
+    seconds = seekTo Number(event.target.value), @state.duration
+    @audio.currentTime = seconds
+    @setState {elapsed: seconds}
+
+  skip: (step) ->
+    @select neighbor(@state.tracks, @state.current, step), yes
+
+  # Each row remembers its own selection.
+  row: (entry, index) ->
+    selected = entry is @state.current
+    style = if selected then 'row active' otherwise 'row'
+    div {className: style}, =>
+      span String(index+1).padStart(2,'0')
+      button '.song', {onclick: => @select entry, yes}, entry.name
+      if index > 0
+        button '.move', {onclick: => @setState {tracks: toFront(@state.tracks, entry)}}, 'Move first'
+
+  controls: ->
+    state = @state
+    ready = Number.isFinite(state.duration) and state.duration > 0
+    percent = if ready then 100 * state.elapsed / state.duration otherwise 0
+    before = neighbor state.tracks, state.current, -1
+    after = neighbor state.tracks, state.current, 1
+    input {type: 'range', min: 0, max: 100, step: 1, value: String(percent), disabled: not ready, 'aria-label': 'Seek', 'aria-valuetext': clock(state.elapsed), oninput: @seek}
+    div '.times', =>
+      span clock(state.elapsed)
+      span clock(state.duration)
+    div '.controls', =>
+      button {disabled: not before, onclick: => @skip -1}, 'Previous'
+      button '.play', {disabled: not state.current, onclick: => @toggle()}, (if state.playing then 'Pause' otherwise 'Play')
+      button {disabled: not after, onclick: => @skip 1}, 'Next'
+
+  # Render the deck and the queue.
+  present: ->
+    state = @state
+    title = state.current?.name or 'Choose a track'
+    main {ondragover: (event) -> event.preventDefault(), ondrop: @drop}, =>
+      header =>
+        h1 'Side A'
+        span 'CODE COME UP   /   07'
+      section '.deck', =>
+        div {className: if state.playing then 'sleeve live' otherwise 'sleeve', 'aria-hidden': 'true'}, =>
+          div '.disc', ''
+          span 'A'
+        div '.panel', =>
+          p {role: 'status'}, state.status
+          h2 title
+          @controls()
+      label '.files', =>
+        span '+  Add tracks or drop audio here'
+        input {type: 'file', accept: 'audio/*', multiple: yes, onchange: @pick, 'aria-label': 'Add tracks'}
+      p {role: 'alert'}, state.hint if state.hint
+      div '.line', =>
+        h2 "Queue  /  #{state.tracks.length}"
+        button '.clear', {disabled: not state.tracks.length, onclick: => @clear()}, 'Clear queue'
+      forEvery entry, index in state.tracks
+        @row entry, index
+      p '.foot', 'Files stay on this device. Refreshing clears the queue.'
+
+mount Deck, document.querySelector('#app')

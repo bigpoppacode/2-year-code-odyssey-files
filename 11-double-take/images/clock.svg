@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="330">
+<title>The old timer wakes after a new round starts</title>
+<rect width="800" height="330" fill="#18181c"/>
+<g font-family="sans-serif" font-size="19" fill="#fff9e8">
+<text x="28" y="43" font-size="25" font-weight="bold">Who owns this timer?</text>
+<path d="M63 119H722V231" fill="none" stroke="#ffda76" stroke-dasharray="7 6" stroke-width="3"/>
+<path d="M257 231H752" stroke="#9edffa" stroke-width="3"/>
+<g fill="#ffda76"><circle cx="63" cy="119" r="8"/><circle cx="722" cy="119" r="8"/>
+<text x="32" y="94">0 ms · A misses</text><text x="530" y="94">1,200 ms · A wakes</text></g>
+<g fill="#9edffa"><circle cx="257" cy="231" r="8"/><circle cx="456" cy="231" r="8"/><path d="M765 231l-15 -9v18z"/></g>
+<text x="28" y="171" fill="#ffda76">Round A waits</text>
+<text x="28" y="238" fill="#9edffa">Round B plays</text>
+<text x="257" y="207" text-anchor="middle">Practice</text><text x="456" y="207" text-anchor="middle">Flip 4</text>
+<path d="M709 180l26 26m-26 0l26 -26" stroke="#ff926e" stroke-width="5"/>
+<text x="400" y="293" text-anchor="middle" font-size="20">The current round is B. Discard A’s result. Bloom stays up.</text>
+</g></svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 365">
+<rect width="680" height="365" fill="#15151d"/>
+<g font-family="system-ui,sans-serif" fill="#fff6e3">
+<text x="25" y="43" font-size="24" font-weight="700">Two Springfields, two different forecasts</text>
+<text x="25" y="78" font-size="17" fill="#c6c4d0">The city picker decides which coordinates go into the second request.</text>
+<g stroke-width="1.5" fill="#242431"><rect x="23" y="171" width="142" height="56" rx="12" stroke="#756445"/><rect x="212" y="110" width="239" height="77" rx="12" stroke="#ffda76"/><rect x="212" y="221" width="239" height="77" rx="12" stroke="#555563"/><rect x="500" y="110" width="157" height="77" rx="12" stroke="#90e6d6"/></g>
+<g font-size="19" font-weight="600"><text x="40" y="206">Springfield</text><text x="232" y="141" fill="#ffda76">Illinois</text><text x="232" y="252">Missouri</text><text x="516" y="141" fill="#90e6d6">Weather</text></g>
+<g font-size="16" fill="#d9d7e0"><text x="232" y="168">39.80172, −89.64371</text><text x="232" y="279">37.21533, −93.29824</text><text x="516" y="168">Local dates</text></g>
+<g fill="none" stroke-width="2"><path stroke="#747483" d="M165 199 C190 199 186 260 212 260"/><path stroke="#ffda76" d="M165 199 C190 199 186 149 212 149"/><path stroke="#90e6d6" d="M451 149H495l-9 -8m9 8-9 8"/></g>
+<g fill="#ffda76" font-family="monospace" font-size="14"><text x="25" y="335">01 / SEARCH</text><text x="212" y="335">02 / CHOOSE A PLACE</text><text x="500" y="335">03 / FORECAST</text></g></g></svg>

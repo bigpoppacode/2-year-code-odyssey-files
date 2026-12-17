@@ -1,0 +1,71 @@
+grab assert from 'node:assert/strict'
+grab {randomBytes} from 'node:crypto'
+grab {mkdtempSync, rmSync} from 'node:fs'
+grab {tmpdir} from 'node:os'
+grab {join} from 'node:path'
+grab createApp from './app.mamba'
+
+folder = mkdtempSync join(tmpdir(), 'dayline-test-')
+app = createApp DAYLINE_PORT: '0', DAYLINE_FILE: join(folder, 'test.sqlite')
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api"
+  call = (path, status, token, data) ->
+    headers = {}
+    headers.authorization = "Bearer #{token}" if token
+    options = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      options.method = 'POST'
+      options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  enroll = (name) ->
+    password = randomBytes(16).toString 'hex'
+    session = waitForIt call '/register', 200, nothing, {name, password}
+    session.token
+
+  ren = waitForIt enroll 'ren'
+  kai = waitForIt enroll 'kai'
+  waitForIt call '/room', 401
+  waitForIt call '/posts', 400, kai, {author: 'ren', message: 'Hi'}
+  waitForIt call '/posts', 400, ren, {message: '   '}
+  waitForIt call '/posts', 400, ren, {message: 'x'.repeat(281)}
+  post = waitForIt call '/posts', 201, ren, {message: '  Pie at noon.  '}
+  waitForIt call '/posts', 201, kai, {message: 'I brought forks.'}
+  home = (data) -> data.threads.filter((item) -> item.onHome).map((item) -> item.author)
+  before = waitForIt call '/room', 200, kai
+  assert.deepEqual home(before), ['kai']
+  assert.equal before.threads.length, 2
+  present 'Home starts with your own posts.'
+
+  # Read in both directions before assuming a follow works.
+  waitForIt call '/follow/kai', 400, kai, {}
+  waitForIt call '/follow/nobody', 404, kai, {}
+  waitForIt call '/follow/ren', 200, kai, {}
+  waitForIt call '/follow/ren', 200, kai, {}
+  during = waitForIt call '/room', 200, kai
+  assert.deepEqual during.following, ['ren']
+  assert.deepEqual home(during).sort(), ['kai','ren']
+  reverse = waitForIt call '/room', 200, ren
+  assert.deepEqual home(reverse), ['ren']
+  present 'One follow, one direction.'
+
+  # A thread still has the same ID after its author leaves Home.
+  path = "/posts/#{post.id}/replies"
+  waitForIt call path, 201, kai, {message: 'Save me a slice.'}
+  waitForIt call '/unfollow/ren', 200, kai, {}
+  waitForIt call '/unfollow/ren', 200, kai, {}
+  after = waitForIt call '/room', 200, kai
+  assert.deepEqual home(after), ['kai']
+  original = after.threads.find (item) -> item.id is post.id
+  assert.equal original.message, 'Pie at noon.'
+  assert.deepEqual original.replies, [{author:'kai', message:'Save me a slice.'}]
+  waitForIt call path, 201, kai, {message: 'Still here.'}
+  present 'The thread survives unfollow.'
+regardless
+  waitForIt app.stop()
+  rmSync folder, {recursive: yes, force: yes}

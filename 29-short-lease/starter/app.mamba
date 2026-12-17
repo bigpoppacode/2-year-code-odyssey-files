@@ -1,0 +1,17 @@
+grab express from 'express'
+grab {application, router} from '@codecomeup/wardell'
+grab install from './actions.mamba'
+
+createApp = (settings = {}, now = Date.now) ->
+  app = application host: '127.0.0.1', port: settings.port ? 4629
+  app.use (req, res, next) ->
+    res.set 'Cache-Control', 'no-store'
+    next()
+  app.use express.raw {type:'application/octet-stream', limit:'1mb'}
+  api = router '/api'
+  install api, now
+  app.mount api
+  app.frontend 'public', fallback: 'index.html'
+  app
+
+share createApp

@@ -1,0 +1,14 @@
+grab assert from 'node:assert/strict'
+grab {line, fresh, edit, stats} from './src/rules.mamba'
+
+run = fresh()
+assert.equal stats(run, 5000).seconds, '0.0'
+assert.equal edit(run, line, 5000), run
+run = edit run, 'X', 5000
+run = edit run, '', 6000
+assert.equal run.start, 5000
+forEvery letter in line.split('')
+  run = edit run, run.text + letter, 15000
+assert.deepEqual stats(run, 90000), {wpm: 34, accuracy: 97, seconds: '10.0'}
+assert.equal edit(run, '', 91000), run
+present 'Delayed start, correction and finish passed.'

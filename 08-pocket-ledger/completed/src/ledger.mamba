@@ -1,0 +1,59 @@
+categories = ['Food', 'Travel', 'Home', 'Other']
+
+cents = (text) ->
+  parts = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec text.trim()
+  unless parts
+    panic make Error('Use up to six digits and two decimal places, like 9.50.')
+  pennies = (parts[2] or '').padEnd 2, '0'
+  value = Number(parts[1]) * 100 + Number(pennies)
+  panic make Error('Enter more than zero.') unless value > 0
+  value
+
+decimal = (value) ->
+  whole = Math.floor(value / 100)
+  rest = String(value % 100).padStart 2, '0'
+  "#{whole}.#{rest}"
+
+money = (value) -> '$' + decimal(value)
+
+# Check the calendar without converting purchases to local timestamps.
+validDate = (day) ->
+  return no unless /^\d{4}-\d\d-\d\d$/.test(day) and day.slice(0,4) isnt '0000'
+  instant = make Date(day + 'T00:00:00Z')
+  Number.isFinite(instant.getTime()) and instant.toISOString().slice(0,10) is day
+
+receipt = (title, price, day, category) ->
+  name = title.trim()
+  unless name and name.length <= 40
+    panic make Error('Name the purchase in 1 to 40 characters.')
+  panic make Error('Use a real date in YYYY-MM-DD form.') unless validDate day
+  panic make Error('Choose a listed category.') unless categories.includes category
+  {name, amount: cents(price), day, category}
+
+# Replace only the object the editor opened.
+save = (rows, original, item) ->
+  return [item].concat(rows) unless original
+  rows.map (row) -> if row is original then item otherwise row
+
+summarize = (rows, month) ->
+  visible = rows.filter (row) -> row.day.slice(0,7) is month
+  totals = {}
+  forEvery group in categories
+    totals[group] = 0
+  total = 0
+  forEvery row in visible
+    totals[row.category] += row.amount
+    total += row.amount
+  {visible, totals, total}
+
+# Recheck saved values before letting them into the ledger.
+restore = (raw) ->
+  return [] if raw is nothing
+  rows = JSON.parse raw
+  panic make Error('Expected a list.') unless Array.isArray rows
+  rows.map (row) ->
+    unless Number.isSafeInteger(row.amount) and row.amount > 0
+      panic make Error('Expected cents.')
+    receipt row.name, decimal(row.amount), row.day, row.category
+
+share {categories, cents, decimal, money, receipt, save, summarize, restore}

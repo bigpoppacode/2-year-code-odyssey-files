@@ -1,0 +1,65 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, h2, p, span, button, input, form, aside} from '@codecomeup/kofu/view'
+grab {deal, submit} from './rules.js'
+
+symbols = {hit: '✓', near: '↔', miss: '×'}
+words = ['BLOOM', 'RIVER', 'MUSIC', 'LEMON', 'SHEEP', 'BRUSH']
+
+blueprint Press inheritsFrom Komponent
+  state: -> {game: deal('APPLE'), note: 'Guess a five-letter word.'}
+
+  enter: (event) ->
+    event.preventDefault()
+    field = event.target.elements.word
+    game = submit @state.game, field.value
+    if game is @state.game
+      @setState {note: 'Use five letters A–Z.'}
+      return
+    field.value = ''
+    field.focus()
+    @setState {game, note: "#{6 - game.rows.length} tries left"}
+
+  restart: (practice) ->
+    choices = words.filter (word) => word isnt @state.game.answer
+    answer = if practice then 'APPLE' otherwise choices[Math.floor(Math.random() * choices.length)]
+    document.querySelector('input').value = ''
+    @setState {game: deal(answer), note: 'Guess a five-letter word.'}
+
+  strip: (row) ->
+    div '.strip', =>
+      forEvery i in [0,1,2,3,4]
+        if row
+          mark = row.marks[i]
+          div {className: "tile #{mark}", 'aria-label': "#{row.guess[i]} #{mark}"}, =>
+            span symbols[mark]
+            div row.guess[i]
+        else
+          div {className: 'tile'}
+
+  present: ->
+    game = @state.game
+    note = @state.note
+    locked = Boolean game.result
+    main =>
+      header =>
+        span 'Code Come Up  /  16'
+        span 'Six attempts'
+      h1 'Letter Press'
+      div '.stage', =>
+        div '.card', =>
+          forEvery i in [0,1,2,3,4,5]
+            @strip game.rows[i]
+          form {onsubmit: (e) => @enter e}, =>
+            input {name: 'word', maxlength: 5, autocomplete: 'off', 'aria-label': 'Guess', disabled: locked, autofocus: yes}
+            button '.primary', {disabled: locked}, 'Guess'
+        aside =>
+          h2 'Clue key'
+          span '.hit', '✓  Exact'
+          span '.near', '↔  Elsewhere'
+          span '.miss', '×  Used or absent'
+          p '.status', {role: 'status'}, game.result or note
+          div '.actions', =>
+            button {onclick: => @restart yes}, 'Practice'
+            button {onclick: => @restart no}, 'New word'
+
+mount Press, document.querySelector('#app')

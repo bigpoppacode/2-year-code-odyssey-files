@@ -1,0 +1,35 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+clock = {ms:1000}
+app = createApp {port:0}, (-> clock.ms)
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api/"
+  send = (path, data, status = 200, headers = {}) ->
+    options = {headers}
+    if data
+      options.method = 'POST'
+      if Buffer.isBuffer data
+        headers['Content-Type'] = 'application/octet-stream'
+        options.body = data
+      otherwise
+        headers['Content-Type'] = 'application/json'
+        options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  bytes = Buffer.from '1a45dfa3abc1', 'hex'
+  item = waitForIt send 'films?title=Test&cover=Tide', bytes
+  waitForIt send 'films?title=Fail&cover=Tide', Buffer.from('no'), 400
+  list = waitForIt send 'films'
+  assert.deepEqual list.films, [{title:'Test',cover:'Tide',id:item.id}]
+  response = waitForIt fetch root + "watch/#{item.id}"
+  result = waitForIt response.arrayBuffer()
+  assert.deepEqual Buffer.from(result), bytes
+  waitForIt send 'watch/unknown', nothing, 404
+  present 'One film, one catalog record and a byte-for-byte match.'
+regardless
+  waitForIt app.stop()

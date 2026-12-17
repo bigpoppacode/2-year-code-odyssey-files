@@ -1,0 +1,46 @@
+grab {input, problem, reply} from '@codecomeup/wardell'
+grab {Member, Bond, Post, Comment} from './models.mamba'
+grab {relationship} from './members.mamba'
+
+# Both the feed and the comment endpoint consult this rule.
+visible = (me, author, bonds) ->
+  me is author or relationship(me, author, bonds) is 'Friends'
+
+board = (ctx) ->
+  me = ctx.user.name
+  bonds = waitForIt Bond.all()
+  members = waitForIt Member.where({}).select('name').all()
+  people = []
+  forEvery member in members when member.name isnt me
+    name = member.name
+    people.push {name, status: relationship(me, name, bonds)}
+
+  posts = []
+  rows = waitForIt Post.where({}).latest 'createdAt'
+  forEvery post in rows when visible(me, post.author, bonds)
+    id = post._id
+    replies = waitForIt Comment.where({postId: id}).ascending 'createdAt'
+    comments = replies.map (item) -> {author: item.author, message: item.message}
+    posts.push {id, author: post.author, message: post.message, comments}
+  {me, people, posts}
+
+# Take authorship from the verified request, never from the form.
+body = input.object message: input.text trim: yes, min: 1, max: 280
+
+publish = (ctx) ->
+  {message} = ctx.body body
+  post = waitForIt Post.create {message, author: ctx.user.name}
+  reply 201, id: post._id
+
+comment = (ctx) ->
+  postId = ctx.param 'id', input.objectId()
+  post = waitForIt Post.find postId
+  bonds = waitForIt Bond.all()
+  author = ctx.user.name
+  unless post and visible(author, post.author, bonds)
+    panic problem 404, 'Post unavailable.'
+  {message} = ctx.body body
+  waitForIt Comment.create {postId, author, message}
+  reply 201, {saved: yes}
+
+share {board, publish, comment}

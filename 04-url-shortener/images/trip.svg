@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 410" font-family="system-ui" fill="#fff6e5">
+<title>One short URL, two requests</title>
+<rect x="1" y="1" width="818" height="408" rx="20" fill="#15141d" stroke="#534a60"/>
+<text x="32" y="48" font-size="28" font-weight="bold">Who sends you to the long address?</text>
+<g text-anchor="middle" font-size="19" font-weight="bold">
+<rect x="32" y="78" width="158" height="48" rx="12" fill="#3e344d"/><text x="111" y="109">Browser</text>
+<rect x="334" y="78" width="152" height="48" rx="12" fill="#443824"/><text x="410" y="109" fill="#ffda76">Wardell</text>
+<rect x="624" y="78" width="164" height="48" rx="12" fill="#173935"/><text x="706" y="109" fill="#93e9d9">Kofu docs</text></g>
+<path d="M111 126V374M410 126V374M706 126V374" stroke="#736783" stroke-dasharray="6 5"/>
+<path d="M111 184H410l-10 -7m10 7l-10 7M410 260H111l10 -7m-10 7l10 7" stroke="#ffda76" stroke-width="3" fill="none"/>
+<path d="M111 349H706l-10 -7m10 7l-10 7" stroke="#93e9d9" stroke-width="3" fill="none"/>
+<g font-size="20" text-anchor="middle"><text x="260" y="169">1 · GET /go/class</text><text x="260" y="245">2 · 302 + Location</text>
+<rect x="398" y="198" width="247" height="45" rx="12" fill="#443824"/><text x="521" y="228" fill="#ffda76">SQLite saves 0 → 1</text>
+<rect x="206" y="297" width="408" height="43" rx="8" fill="#15141d"/><text x="410" y="325" fill="#93e9d9">3 · GET /docs/components/</text></g></svg>

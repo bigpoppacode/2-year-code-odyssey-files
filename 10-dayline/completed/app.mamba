@@ -1,0 +1,37 @@
+grab {randomBytes} from 'node:crypto'
+grab {application, router} from '@codecomeup/wardell'
+grab {bearer} from '@codecomeup/wardell/auth'
+grab {sqlite} from '@codecomeup/wardell/data'
+grab {Member, Follow, Post, Answer} from './models.mamba'
+grab {account, setFollow} from './members.mamba'
+grab {room, publish, answer} from './feed.mamba'
+
+createApp = (settings = process.env) ->
+  key = randomBytes(32).toString 'hex'
+  auth = bearer {account: Member, key, lifetime: '1h', fields: ['_id', 'name']}
+  app = application
+    host: '127.0.0.1'
+    port: Number(settings.DAYLINE_PORT ? 4435)
+    database: sqlite(settings.DAYLINE_FILE or 'dayline.sqlite')
+    models: [Member, Follow, Post, Answer]
+    auth: auth
+    authThrottle: ['/api/register', '/api/login']
+
+  app.use (req, res, next) ->
+    res.set 'Cache-Control', 'no-store'
+    next()
+
+  api = router '/api'
+  api.post '/register', account(yes)
+  api.post '/login', account(no)
+  api.authenticated ->
+    api.get '/room', room
+    api.post '/follow/:name', setFollow(yes)
+    api.post '/unfollow/:name', setFollow(no)
+    api.post '/posts', publish
+    api.post '/posts/:id/replies', answer
+  app.mount api
+  app.frontend 'public', fallback: 'index.html'
+  app
+
+share createApp

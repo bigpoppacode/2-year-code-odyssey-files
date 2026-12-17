@@ -1,0 +1,60 @@
+grab {Model, input, problem, reply} from '@codecomeup/wardell'
+
+blueprint Link inheritsFrom Model
+  @text 'slug'
+  @text 'target'
+  @integer 'visits'
+  @unique ['slug']
+
+fields = input.object
+  slug: input.text trim: yes, min: 3, max: 32
+  target: input.text trim: yes, min: 1, max: 2048
+
+# Keep the demo on public Code Come Up pages.
+destination = (text) ->
+  allowed = ['https://mambascript.org', 'https://kofu.codecomeup.com', 'https://wardell.codecomeup.com', 'https://codecomeup.com']
+  unless URL.canParse text
+    panic problem 400, 'Paste a complete HTTPS address.'
+  url = make URL text
+  if url.username or url.password or url.origin not in allowed or url.protocol isnt 'https:'
+    panic problem 400, 'Choose a public Code Come Up site.'
+  url.href
+
+create = (ctx) ->
+  {slug, target} = ctx.body fields
+  unless /^[a-z0-9-]+$/.test slug
+    panic problem 400, 'Use lowercase letters, numbers and hyphens.'
+  target = destination target
+  attempt
+    waitForIt Link.create {slug, target, visits: 0}
+    reply 201, {slug, target, visits: 0}
+  onFail issue
+    panic issue unless issue.code is 11000
+    reply 409, msg: 'That name is taken. Pick another.'
+
+lookup = (ctx) ->
+  link = waitForIt Link.findOne slug: ctx.param('slug')
+  panic problem 404, 'Unknown short link.' unless link
+  link
+
+stats = (ctx) ->
+  ctx.response.set 'Cache-Control', 'no-store'
+  {slug, target, visits} = waitForIt lookup ctx
+  {slug, target, visits}
+
+# Read and increment together. Send the redirect after commit.
+routes = (app) ->
+  app.post '/api/links', create
+  app.get '/api/links/:slug', stats
+  app.get '/go/:slug', (ctx) ->
+    ctx.response.set 'Cache-Control', 'no-store'
+    if ctx.request.method is 'HEAD'
+      link = waitForIt lookup ctx
+      return ctx.response.redirect 302, link.target
+    target = waitForIt app.transaction ->
+      link = waitForIt lookup ctx
+      waitForIt Link.update link._id, visits: link.visits + 1
+      link.target
+    ctx.response.redirect 302, target
+
+share {Link, routes}

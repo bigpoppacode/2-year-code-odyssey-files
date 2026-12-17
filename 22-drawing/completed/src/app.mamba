@@ -1,0 +1,101 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, p, span, button, label, input} from '@codecomeup/kofu/view'
+grab {point, blank, add, undo, redo} from './rules.js'
+
+inks = {Ocean: '#2052ba', Coral: '#e84440', Leaf: '#147f56', Ink: '#302431'}
+
+draw = (ctx, stroke) ->
+  first = stroke.points[0]
+  ctx.beginPath()
+  if stroke.points.length is 1
+    ctx.fillStyle = stroke.color
+    ctx.arc first.x, first.y, stroke.width / 2, 0, Math.PI * 2
+    ctx.fill()
+  else
+    ctx.lineWidth = stroke.width
+    ctx.strokeStyle = stroke.color
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.moveTo first.x, first.y
+    stroke.points.forEach (pt) -> ctx.lineTo pt.x, pt.y
+    ctx.stroke()
+
+blueprint Brush inheritsFrom Komponent
+  state: -> {book: blank(), color: inks.Ocean, width: 14}
+
+  komponentGenesis: ->
+    requestAnimationFrame =>
+      pad = document.createElement 'canvas'
+      pad.width = 960
+      pad.height = 540
+      pad.setAttribute 'aria-label', 'Drawing paper'
+      document.querySelector('.paper').appendChild pad
+      @pad = pad
+      @paint()
+      locate = (e) -> point pad.getBoundingClientRect(), e.clientX, e.clientY
+      pad.onpointerdown = (e) =>
+        return if @pending or e.button isnt 0
+        pad.setPointerCapture e.pointerId
+        @pointer = e.pointerId
+        @pending = {color: @state.color, width: @state.width, points: [locate(e)]}
+        @paint()
+      pad.onpointermove = (e) =>
+        return unless @pending and e.pointerId is @pointer
+        @pending.points.push locate(e)
+        @paint()
+      pad.onpointerup = (e) =>
+        return unless @pending and e.pointerId is @pointer
+        stroke = @pending
+        @pending = null
+        @change add(@state.book, stroke)
+      pad.onpointercancel = (e) =>
+        return unless e.pointerId is @pointer
+        @pending = null
+        @paint()
+
+  change: (book) ->
+    @setState {book}
+    @paint()
+
+  paint: ->
+    ctx = @pad.getContext '2d'
+    ctx.fillStyle = 'white'
+    ctx.fillRect 0, 0, 960, 540
+    @state.book.strokes.forEach (stroke) -> draw ctx, stroke
+    draw ctx, @pending if @pending
+
+  save: ->
+    link = document.createElement 'a'
+    link.download = 'brush-club.png'
+    link.href = @pad.toDataURL 'image/png'
+    link.click()
+
+  present: ->
+    book = @state.book
+    main =>
+      header =>
+        span 'Code Come Up  /  22'
+        span '960 × 540 px'
+      div '.row', =>
+        h1 'Brush Club'
+        button '.primary', {onclick: => @save()}, 'Save PNG'
+      div '.actions.tools', =>
+        Object.keys(inks).forEach (name) =>
+          color = inks[name]
+          attrs =
+            style: "--swatch:#{color}"
+            'aria-pressed': color is @state.color
+            onclick: => @setState {color}
+          button '.swatch', attrs, name
+        label =>
+          span "Width #{@state.width} "
+          input {type: 'range', min: 2, max: 48, value: @state.width, oninput: (e) => @setState {width: Number(e.target.value)}}
+      div {className: 'paper'}
+      div '.row', =>
+        div '.actions', =>
+          button {disabled: not book.strokes.length, onclick: => @change undo(book)}, 'Undo'
+          button {disabled: not book.spare, onclick: => @change redo(book)}, 'Redo'
+        span '.tag', "Strokes • #{book.strokes.length}"
+      p '.hint', 'Drag to draw. Tap once for a dot. Save before leaving.'
+
+mount Brush, document.querySelector('#app')

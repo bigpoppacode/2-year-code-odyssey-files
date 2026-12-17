@@ -1,0 +1,51 @@
+grab assert from 'node:assert/strict'
+grab {cents, decimal, money, receipt, save, summarize, restore} from './src/ledger.mamba'
+
+assert.equal cents('9.5'), 950
+assert.equal cents('9.05'), 905
+assert.equal money(cents('0.10') + cents('0.20')), '$0.30'
+assert.equal decimal(1), '0.01'
+forEvery text in ['0', '-3', '1.005', '1e2', '12x', '', '1000000']
+  assert.throws -> cents text
+assert.throws -> receipt 'Lunch','9','2027-02-29','Food'
+assert.throws -> receipt 'Lunch','9','2027-02-10','Fun'
+assert.equal receipt('Lunch','9','2028-02-29','Food').day, '2028-02-29'
+present 'Prices and calendar dates passed.'
+
+# Play the three edits from the exercise.
+feb = (rows) -> summarize rows, '2027-02'
+lunch = receipt 'Lunch','9','2027-02-10','Food'
+bus = receipt 'Bus','2.75','2027-02-10','Travel'
+coffee = receipt 'Coffee','4.25','2027-02-11','Food'
+rows = [coffee, bus, lunch]
+assert.equal feb(rows).total, 1600
+assert.equal feb(rows).totals.Food, 1325
+paid = receipt 'Lunch','12','2027-02-10','Food'
+fixed = save rows, lunch, paid
+assert.equal fixed.length, 3
+assert.equal feb(fixed).total, 1900
+assert.equal feb(fixed).totals.Food, 1625
+assert.equal feb(rows).total, 1600
+present 'A three-dollar edit raises both totals by three dollars.'
+
+other = receipt 'Lunch','12','2027-02-10','Other'
+moved = save fixed, paid, other
+assert.equal feb(moved).total, 1900
+assert.equal feb(moved).totals.Food, 425
+assert.equal feb(moved).totals.Other, 1200
+march = receipt 'Lunch','12','2027-03-01','Other'
+split = save moved, other, march
+assert.equal feb(split).total, 700
+assert.equal summarize(split,'2027-03').total, 1200
+assert.equal summarize(split,'2027-04').total, 0
+present 'Changing a label keeps the month. Changing a date moves the cost.'
+
+# A second identical lunch is a separate receipt.
+twin = receipt 'Lunch','9','2027-02-10','Food'
+both = save [lunch], nothing, twin
+assert.equal feb(save(both, twin, paid)).total, 2100
+assert.deepEqual restore(JSON.stringify(split)), split
+assert.deepEqual restore(nothing), []
+assert.throws -> restore 'broken'
+assert.throws -> restore '[{"amount":1.5}]'
+present 'Duplicates and saved data passed.'

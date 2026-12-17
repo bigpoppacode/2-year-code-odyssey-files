@@ -1,0 +1,43 @@
+grab assert from 'node:assert/strict'
+grab {fresh, play, landing, winningLine} from './src/rules.mamba'
+
+# Each digit is the column label the players see.
+replay = (moves) ->
+  game = fresh()
+  forEvery label in moves.split ''
+    game = play game, Number(label) - 1
+  game
+
+start = fresh()
+assert.equal landing(start.cells, 0), 40
+first = play start, 0
+assert.equal start.cells[40], 0
+assert.equal first.cells[40], 1
+assert.equal first.turn, 2
+assert.equal landing(first.cells, 0), 32
+forEvery bad in [-1, 8, 1.5, '2']
+  assert.equal play(start, bad), start
+full = replay '111111'
+assert.equal play(full, 0), full
+assert.equal play(full, 1).cells[41], 1
+present 'Gravity and turns passed'
+
+# Try a win in the middle, a vertical win and both diagonals.
+forEvery moves in ['1828483', '1212121', '12234334484', '87765665515']
+  end = replay moves
+  assert.equal end.won.length, 4
+  assert.equal end.turn, 1
+  assert.equal play(end, 7), end
+assert.equal replay('18182838').turn, 2
+assert.equal replay('18182838').won.length, 4
+assert.equal replay('182748573').won.length, 5
+edge = fresh().cells
+edge.fill 1, 38, 42
+assert.deepEqual winningLine(edge, 39), []
+present 'Four directions, both players and edges passed'
+
+# Alternate pairs across each row. Invert the pattern on the next row.
+tie = replay '133333344444477777788888811111222222555555666666'
+assert.equal tie.draw, yes
+assert.equal play(tie, 0), tie
+present 'Draw passed'

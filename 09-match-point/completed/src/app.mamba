@@ -1,0 +1,102 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, section, div, h1, h2, p, span, strong, button} from '@codecomeup/kofu/view'
+grab {markAt, inspectRound, play, choose} from './game.js'
+
+fresh = (computer) ->
+  computer: computer
+  moves: []
+  scores: {X: 0, Draw: 0, O: 0}
+
+blueprint Match inheritsFrom Komponent
+  state: -> fresh yes
+
+  # Count only the move that ends a round.
+  move: (square) ->
+    moves = play @state.moves, square
+    return if moves is @state.moves
+    scores = Object.assign {}, @state.scores
+    result = inspectRound(moves).result
+    scores[result] += 1 if result
+    @setState {moves, scores}
+
+  # A seated player and the computer enter through different doors.
+  tap: (square) ->
+    return if @state.computer and inspectRound(@state.moves).turn is 'O'
+    @move square
+
+  respond: =>
+    @move choose(@state.moves) if @state.computer
+
+  mode: (computer) ->
+    return if computer is @state.computer
+    @setState fresh computer
+
+  # Each button closes over its own square number.
+  tile: (square, board, waiting) ->
+    mark = board.cells[square]
+    hot = if board.line.includes(square) then ' won' otherwise ''
+    attrs =
+      className: "tile #{mark}#{hot}"
+      'aria-label': "Square #{square}, #{mark or 'empty'}"
+      disabled: Boolean(mark or board.result or waiting)
+      onclick: => @tap square
+    button attrs, =>
+      span '.number', String square
+      if mark
+        span '.symbol', mark
+
+  # Render the score from the match and the tape from this round.
+  tally: (key, label) ->
+    div {className: "score #{key}"}, =>
+      span label
+      strong String @state.scores[key]
+
+  history: ->
+    div '.history', =>
+      h2 'Move order'
+      if @state.moves.length is 0
+        p 'X opens. Pick a square.'
+      else
+        div '.tape', =>
+          @state.moves.forEach (square, i) =>
+            mark = markAt i
+            span {className: mark}, "#{mark}#{square}"
+
+  message: (board, waiting) ->
+    return 'Round drawn' if board.result is 'Draw'
+    return "#{board.result} wins!" if board.result
+    return 'Computer to play' if waiting
+    "#{board.turn} to play"
+
+  # Nothing here changes the game. Reading the score is always safe.
+  present: ->
+    cpu = @state.computer
+    board = inspectRound @state.moves
+    waiting = cpu and board.turn is 'O'
+    main =>
+      header =>
+        span 'CODE COME UP  /  09'
+        span 'TIC-TAC-TOE'
+      h1 'Match Point'
+      section '.modes', =>
+        button {'aria-pressed': cpu, onclick: => @mode yes}, 'Computer'
+        button {'aria-pressed': not cpu, onclick: => @mode no}, 'Two players'
+      div '.layout', =>
+        div '.board', =>
+          forEvery square in [1..9]
+            @tile square, board, waiting
+        section '.panel', =>
+          div '.scores', =>
+            @tally 'X', 'Player X'
+            @tally 'Draw', 'Draws'
+            @tally 'O', (if cpu then 'CPU O' otherwise 'Player O')
+          h2 '.status', {role: 'status'}, @message board, waiting
+          if board.result
+            button '.go', {onclick: => @setState {moves: []}}, 'Next round'
+          else if cpu
+            button '.go', {disabled: not waiting, onclick: @respond}, 'Play computer move'
+          @history()
+          button '.reset', {onclick: => @setState fresh(cpu)}, 'Reset match'
+      p '.note', 'Changing mode or reloading starts a new match.'
+
+mount Match, document.querySelector('#app')

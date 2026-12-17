@@ -1,0 +1,54 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, p, span, button} from '@codecomeup/kofu/view'
+grab {cells, begin, count, flag, reveal} from './rules.js'
+
+blueprint Field inheritsFrom Komponent
+  state: -> {game: begin(no), marking: no}
+
+  reset: (mixed) -> @setState {game: begin(mixed), marking: no}
+
+  pick: (i) ->
+    action = if @state.marking then flag otherwise reveal
+    @setState {game: action(@state.game, i)}
+
+  tile: (g, i) ->
+    visible = g.open.includes i
+    name = 'fog'
+    face = ''
+    if visible
+      value = count g, i
+      name = if value then 'open' otherwise 'zero'
+      face = String(value or '')
+    else if g.result and g.mines.includes i
+      name = 'mine'
+      face = '✹'
+    else if g.flags.includes i
+      name = 'flag'
+      face = '⚑'
+    label = "Row #{Math.floor(i / 7) + 1} column #{i % 7 + 1} • #{name} #{face}"
+    attrs =
+      'aria-label': label
+      disabled: visible or Boolean(g.result)
+      className: name
+      onclick: => @pick i
+    button attrs, face
+
+  present: ->
+    g = @state.game
+    main =>
+      header =>
+        span 'Code Come Up  /  31'
+        span "9 mines  /  #{g.flags.length} flags"
+      div '.row', =>
+        h1 'Drift Field'
+        p '.status', {role: 'status'}, g.result or "#{g.open.length} / 40 safe"
+      div '.actions', =>
+        button {'aria-pressed': not @state.marking, onclick: => @setState {marking: no}}, 'Reveal'
+        button {'aria-pressed': @state.marking, onclick: => @setState {marking: yes}}, 'Flag'
+        button {onclick: => @reset no}, 'Practice'
+        button {onclick: => @reset yes}, 'Shuffle'
+      div '.field', =>
+        cells.forEach (i) => @tile g, i
+      p '.hint', 'Numbers count neighboring mines, including diagonals. Use Flag twice on a tile to unmark it.'
+
+mount Field, document.querySelector('#app')

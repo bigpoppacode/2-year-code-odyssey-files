@@ -1,0 +1,89 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, h1, h2, div, p, span, button, form, label, input, a, strong} from '@codecomeup/kofu/view'
+grab {degrees, placeLabel, sample, unpack, readJSON, searchURL, forecastURL} from './forecast.js'
+
+blueprint Weather inheritsFrom Komponent
+  state: -> {unit: 'C', note: 'Try Springfield or use the sample.', cities: [], report: nothing}
+
+  # Only the newest request can change the screen.
+  begin: (note) ->
+    @ticket = (@ticket or 0) + 1
+    @setState {note, report: nothing, cities: []}
+    @ticket
+
+  search: (event) =>
+    event.preventDefault()
+    fields = make FormData event.target
+    query = fields.get('city').trim()
+    return @begin('Enter at least two characters.') if query.length < 2
+    ticket = @begin "Searching for #{query}…"
+    attempt
+      data = waitForIt readJSON searchURL(query)
+      return unless ticket is @ticket
+      cities = data.results or []
+      note = if cities.length then 'Which place did you mean?' otherwise 'No match. Check the spelling or try a nearby city.'
+      @setState {cities, note}
+    onFail
+      @setState {note: 'City search failed. Press Search again or use the sample.'} if ticket is @ticket
+
+  selectCity: (city) ->
+    title = placeLabel city
+    ticket = @begin "Loading #{title}…"
+    attempt
+      data = waitForIt readJSON forecastURL(city)
+      return unless ticket is @ticket
+      @setState {title, report: unpack(data), note: 'Live forecast · Open-Meteo'}
+    onFail
+      @setState {note: 'Forecast unavailable. Search again or use the sample.'} if ticket is @ticket
+
+  preview: =>
+    @begin 'Sample · invented temperatures'
+    @setState {title: 'Springfield, Illinois', report: unpack(sample)}
+
+  choice: (city) ->
+    button '.place', {onclick: => @selectCity city}, =>
+      strong placeLabel(city)
+      span "#{city.latitude}, #{city.longitude}"
+
+  reading: (report) ->
+    unit = @state.unit
+    div '.card', =>
+      h2 @state.title
+      p '.time', "#{report.time} · #{report.timezone}"
+      div '.current', =>
+        strong degrees(report.now, unit)
+        div '.switch', =>
+          forEvery scale in ['C', 'F']
+            @unitButton scale
+      p '.heading', 'Next five days'
+      forEvery day in report.days
+        div '.row', =>
+          strong day.date
+          span '.low', "Low #{degrees(day.low, unit)}"
+          span '.high', "High #{degrees(day.high, unit)}"
+
+  unitButton: (unit) ->
+    chosen = String(@state.unit is unit)
+    button {'aria-pressed': chosen, onclick: => @setState {unit}}, "°#{unit}"
+
+  present: ->
+    main =>
+      p '.brand', 'CODE COME UP   /   03'
+      h1 'Weather App'
+      form {onsubmit: @search}, =>
+        label {for: 'city'}, 'City or town'
+        div '.controls', =>
+          input {id: 'city', name: 'city', placeholder: 'Springfield', maxlength: 80}
+          button '.search', 'Search'
+      div '.info', =>
+        p {role: 'status'}, @state.note
+        button '.sample', {onclick: @preview}, 'Use sample'
+      forEvery city in @state.cities
+        @choice city
+      @reading @state.report if @state.report
+      p '.credits', ->
+        a {href: 'https://open-meteo.com/'}, 'Weather data by Open-Meteo'
+        span ' · '
+        a {href: 'https://www.geonames.org/'}, 'Places by GeoNames'
+
+mount Weather, document.querySelector('#app')

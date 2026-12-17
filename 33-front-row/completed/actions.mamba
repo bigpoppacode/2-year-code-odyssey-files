@@ -1,0 +1,29 @@
+grab {randomBytes} from 'node:crypto'
+grab {problem} from '@codecomeup/wardell'
+
+token = -> randomBytes(16).toString 'hex'
+
+install = (api, now) ->
+  seats = ['A1','A2','A3','B1','B2','B3']
+  reserved = make Set()
+  passes = make Map()
+  api.get '/seats', ->
+    {open:seats.filter (seat) -> not reserved.has seat}
+
+  api.post '/reserve/:seat', (ctx) ->
+    seat = ctx.params.seat
+    panic problem 400, 'Unknown seat.' unless seats.includes seat
+    panic problem 409, 'Already reserved. Refresh the chart.' if reserved.has seat
+    code = token()
+    reserved.add seat
+    passes.set code, {seat, first:nothing}
+    {seat, code}
+
+  api.post '/scan', (ctx) ->
+    record = passes.get ctx.request.body?.code
+    panic problem 404, 'Unknown ticket.' unless record
+    admitted = record.first is nothing
+    record.first = now() if admitted
+    {admitted, seat:record.seat, first:record.first}
+
+share install

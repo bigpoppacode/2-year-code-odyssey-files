@@ -1,0 +1,19 @@
+{
+  "name": "ccu-chess",
+  "version": "1.0.0",
+  "description": "Play a friend on one board. Use a chess rules library to highlight legal moves, handle special moves and announce checkmate or a draw.",
+  "scripts": {
+    "test": "mamba --strict test.mamba",
+    "build": "mamba --strict -c --esm src/rules.mamba src/app.mamba -o build && esbuild build/app.js --bundle --minify --outfile=public/app.js",
+    "start": "esbuild --servedir=public --serve=127.0.0.1:4636"
+  },
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@codecomeup/kofu": "2.0.4",
+    "chess.js": "1.4.0",
+    "esbuild": "0.25.12",
+    "mambascript": "2.0.4"
+  },
+  "private": true
+}

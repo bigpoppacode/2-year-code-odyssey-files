@@ -1,0 +1,107 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, div, h1, p, span, button} from '@codecomeup/kofu/view'
+grab {fresh, turn, tick, size, points} from './rules.js'
+
+storageKey = 'orchard-best-v1'
+readBest = ->
+  attempt
+    value = Number localStorage.getItem storageKey
+    return value if Number.isInteger(value) and value >= 0 and value <= (size*size - 3)
+  onFail error
+    return 0
+  0
+
+arrows = {Up: '↑', Left: '←', Down: '↓', Right: '→'}
+
+blueprint Orchard inheritsFrom Komponent
+  state: -> {game: fresh(), mode: 'Ready', best: readBest()}
+
+  steer: (key) ->
+    game = turn @state.game, key
+    @setState {game} unless game is @state.game
+
+  advance: ->
+    game = tick @state.game
+    best = Math.max @state.best, points(game)
+    if best > @state.best
+      attempt
+        localStorage.setItem storageKey, String(best)
+      onFail error
+        console.info 'Best score stays in this tab.'
+    mode = if @state.mode is 'Running' then 'Running' otherwise 'Paused'
+    mode = 'Finished' if game.end
+    @setState {game, mode, best}
+
+  toggle: ->
+    return if @state.game.end
+    mode = if @state.mode is 'Running' then 'Paused' otherwise 'Running'
+    @setState {mode}
+
+  # Listen while the game is on screen.
+  komponentDidMount: ->
+    @keys = (event) =>
+      return if event.altKey or event.ctrlKey or event.metaKey
+      return unless event.key in ['ArrowUp','ArrowLeft','ArrowDown','ArrowRight']
+      event.preventDefault()
+      @steer event.key.slice(5) unless event.repeat
+    @pause = =>
+      @setState {mode: 'Paused'} if @state.mode is 'Running'
+    window.addEventListener 'keydown', @keys
+    window.addEventListener 'blur', @pause
+    @clock = setInterval (=>
+      @advance() if @state.mode is 'Running'
+    ), 250
+
+  komponentWillUnmount: ->
+    clearInterval @clock
+    window.removeEventListener 'keydown', @keys
+    window.removeEventListener 'blur', @pause
+
+  # Draw the last safe board.
+  board: (game) ->
+    tiles = Array(size * size).fill 'empty'
+    index = (pt) -> pt[1] * size + pt[0]
+    tiles[index(game.fruit)] = 'fruit' if game.fruit
+    forEvery pt in game.body
+      tiles[index(pt)] = 'segment'
+    tiles[index(game.body[0])] = "head #{game.heading}"
+    div '.board', =>
+      forEvery tile in tiles
+        span {className: tile}, ''
+
+  present: ->
+    game = @state.game
+    mode = @state.mode
+    best = @state.best
+    playing = mode is 'Running'
+    action = if playing then "Pause" otherwise if mode is "Ready" then "Start" otherwise "Resume"
+    action = "Done" if game.end
+    status = game.end or mode
+    nextKey = game.queued or game.heading
+    main =>
+      p '.brand', 'CODE COME UP   /   ARCADE   06'
+      h1 'Night Orchard'
+      div '.stats', =>
+        span "Fruit   #{points(game)}"
+        span "Length   #{game.body.length}"
+        span "Best   #{best}"
+      @board game
+      div '.info', =>
+        span {role: 'status'}, status
+        if game.end
+          span "Final length  #{game.body.length}"
+        otherwise
+          span "Next  #{arrows[nextKey]}  #{nextKey}"
+      div '.buttons', =>
+        button {disabled: Boolean(game.end), onclick: => @toggle()}, action
+        button {disabled: playing or Boolean(game.end), onclick: => @advance()}, 'Step'
+        button {onclick: => @setState {game: fresh(), mode: 'Ready'}}, 'Reset'
+      div '.pad', =>
+        forEvery key in Object.keys(arrows)
+          @padKey key
+      p '.hint', 'Use arrow keys or tap. Step moves one square.'
+
+  padKey: (key) ->
+    button {'aria-label': key, onclick: => @steer key}, arrows[key]
+
+mount Orchard, document.querySelector('#app')

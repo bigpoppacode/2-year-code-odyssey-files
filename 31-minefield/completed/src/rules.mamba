@@ -1,0 +1,50 @@
+practice = [4,10,18,24,32,38,46,12,41]
+cells = Array.from {length: 49}, (value, i) -> i
+
+begin = (mixed) ->
+  mines = practice
+  if mixed
+    bag = cells.slice()
+    mines = []
+    while mines.length < 9
+      pick = Math.floor(Math.random() * bag.length)
+      mines.push bag.splice(pick, 1)[0]
+  {mines, open: [], flags: [], result: ''}
+
+near = (i) ->
+  cells.filter (j) ->
+    across = Math.abs(i % 7 - j % 7)
+    down = Math.abs(Math.floor(i / 7) - Math.floor(j / 7))
+    j isnt i and across <= 1 and down <= 1
+
+count = (game, i) ->
+  near(i).filter((j) -> game.mines.includes j).length
+
+flag = (game, i) ->
+  return game if game.result or game.open.includes(i)
+  if game.flags.includes i
+    flags = game.flags.filter (j) -> j isnt i
+  else
+    flags = game.flags.concat [i]
+  Object.assign {}, game, {flags}
+
+reveal = (game, i) ->
+  return game if game.result or game.open.includes(i) or game.flags.includes(i)
+  return Object.assign({}, game, {result: 'Mine hit'}) if game.mines.includes i
+  seen = make Set game.open
+  seen.add i
+  queue = [i]
+  cursor = 0
+  while cursor < queue.length
+    tile = queue[cursor]
+    cursor += 1
+    if count(game, tile) is 0
+      forEvery next in near(tile)
+        unless seen.has(next) or game.flags.includes(next)
+          seen.add next
+          queue.push next
+  open = Array.from seen
+  result = if open.length + game.mines.length is cells.length then 'Field cleared' otherwise ''
+  Object.assign {}, game, {open, result}
+
+share {cells, begin, near, count, flag, reveal}

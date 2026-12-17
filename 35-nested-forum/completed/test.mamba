@@ -1,0 +1,53 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+app = createApp LESSON_PORT:'0', LESSON_FILE:':memory:'
+attempt
+  address = waitForIt app.start()
+  call = (token, path, data, status = 200) ->
+    headers = {authorization: "Bearer #{token}"}
+    opts = {headers}
+    if data
+      headers['Content-Type'] = 'application/json'
+      opts.method = 'POST'
+      opts.body = JSON.stringify data
+    response = waitForIt fetch "http://127.0.0.1:#{address.port}/api/#{path}", opts
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status} #{JSON.stringify(result)}" if status
+    result
+  enter = (name) ->
+    answer = waitForIt call '', 'enter', {name}
+    answer.token
+  read = (token, route = '') ->
+    answer = waitForIt call token, "desk?page=#{encodeURIComponent(route)}"
+    answer.data
+  send = (token, action, fields = {}, status = 200) ->
+    call token, "edit/#{action}", fields, status
+  waitForIt call '', 'desk', nothing, 401
+  waitForIt call '', 'enter', {name:'Unknown'}, 400
+  ren = waitForIt enter 'Ren'
+  kai = waitForIt enter 'Kai'
+  sol = waitForIt enter 'Sol'
+  waitForIt read ren
+  waitForIt send ren, 'unknown', {}, 400
+  present 'Player selection and protected routes passed.'
+  waitForIt send ren, 'create', {name:'Night walks'}
+  waitForIt send ren, 'create', {name:'Sketches'}
+  write = (parent, text) -> send kai, 'write', {club:'1',parent,text}
+  waitForIt write 'root', 'Meeting spot?'
+  waitForIt write '1', 'Library'
+  waitForIt write '1', 'Clock tower'
+  waitForIt write '2', 'West steps'
+  waitForIt send sol, 'write', {club:'2',parent:'2',text:'Wrong club'}, 404
+  waitForIt send ren, 'vote', {id:'2'}
+  waitForIt send ren, 'vote', {id:'2'}
+  recent = waitForIt read kai, '1/new'
+  top = waitForIt read kai, '1/top'
+  siblings = (view) -> view.posts.filter((post) -> post.parent is '1').map((post) -> post.id)
+  assert.deepEqual siblings(recent), ['3','2']
+  assert.deepEqual siblings(top), ['2','3']
+  assert.equal top.posts[0].voters.length, 1
+  assert.equal top.posts.find((post) -> post.id is '4').parent, '2'
+  present 'The library moves up and the west steps move with it.'
+regardless
+  waitForIt app.stop()

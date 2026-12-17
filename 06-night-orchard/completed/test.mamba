@@ -1,0 +1,53 @@
+grab assert from 'node:assert/strict'
+grab {fresh, turn, tick, size, points, place} from './src/rules.mamba'
+
+start = fresh()
+assert.equal turn(start, 'Left'), start
+assert.equal turn(start, 'Right'), start
+assert.deepEqual tick(start).body, [[6,7],[5,7],[4,7]]
+first = tick tick start
+assert.equal points(first), 1
+assert.deepEqual first.fruit, [7,5]
+up = turn first, 'Up'
+assert.equal turn(up, 'Left'), up
+assert.equal turn(up, 'Down').queued, 'Up'
+corner = tick up
+assert.deepEqual corner.body[0], [7,6]
+second = tick corner
+assert.equal points(second), 2
+assert.deepEqual second.fruit, [3,3]
+assert.deepEqual start, fresh()
+present 'Two fruit, five segments. The turn held.'
+
+# Check both losses and the legal trip through a departing tail.
+wall = second
+forEvery i in [0...6]
+  wall = tick wall
+assert.equal wall.end, 'Wall'
+assert.deepEqual wall.body[0], [7,0]
+assert.equal tick(wall), wall
+assert.equal turn(wall, 'Right'), wall
+bend = second
+forEvery key in ['Left','Down','Right']
+  bend = tick turn(bend, key)
+assert.equal bend.end, 'Bite'
+tail = Object.assign {}, start, {heading: 'Up', body: [[1,1],[1,2],[0,2],[0,1]]}
+assert.deepEqual tick(turn(tail, 'Left')).body[0], [0,1]
+present 'Wall, bite and moving tail passed.'
+
+# Build a winding path that leaves one last fruit in the top left.
+path = []
+forEvery y in [0...size]
+  row = [0...size]
+  row.reverse() if y % 2
+  forEvery x in row
+    path.push [x,y]
+almost = Object.assign {}, start, {heading: 'Left', body: path.slice(1), fruit: [0,0]}
+assert.deepEqual place(almost.body, (-> 0.99)), [0,0]
+assert.equal tick(almost).end, 'Harvest complete'
+assert.equal points(tick(almost)), 166
+assert.deepEqual place([[0,0]], (-> 0)), [1,0]
+present 'Last free cell and full board passed.'
+approach = Object.assign {}, start, {heading: 'Down', body: [[7,6],[7,5],[7,4]]}
+assert.deepEqual tick(approach, (-> 0)).fruit, [0,0]
+present 'The opening fruit cannot land on a segment.'

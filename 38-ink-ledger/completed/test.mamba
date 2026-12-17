@@ -1,0 +1,15 @@
+grab assert from 'node:assert/strict'
+grab {fresh, cents, money, total, balance, addLine, pay} from './src/rules.mamba'
+
+bill = addLine fresh(), 'Layout', 2, '50'
+paid = pay bill, '40'
+assert.equal total(paid), 10000
+assert.equal money(balance(paid)), '$60.00'
+assert.throws (-> pay paid, '60.01')
+assert.equal balance(pay(paid,'60')), 0
+second = addLine paid, 'Proofread', 1, '12.5'
+assert.equal balance(second), 7250
+assert.equal bill.paid, 0
+assert.throws (-> cents '0.001')
+assert.throws (-> cents '-50')
+present 'Partial, full and excessive payments checked.'

@@ -1,0 +1,71 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, h1, p, form, label, input, button, div, strong, a} from '@codecomeup/kofu/view'
+
+blueprint Shortener inheritsFrom Komponent
+  state: -> {link: nothing, busy: no, note: 'Choose a name you can say out loud.'}
+
+  # A name alone is enough to look up a saved link.
+  send: (event) =>
+    event.preventDefault()
+    return if @state.busy
+    fields = make FormData event.target
+    slug = fields.get('slug').trim()
+    target = fields.get('target').trim()
+    unless /^[a-z0-9-]{3,32}$/.test slug
+      return @setState {note: 'Use 3–32 lowercase letters, numbers or hyphens.', link: nothing}
+    find = event.submitter?.value is 'find'
+    path = '/api/links'
+    options = {}
+    if find
+      path += "/#{slug}"
+    otherwise
+      unless target
+        return @setState {note: 'Paste a destination first.', link: nothing}
+      options =
+        method: 'POST'
+        headers: {'Content-Type': 'application/json'}
+        body: JSON.stringify {slug, target}
+
+    @setState {busy: yes, link: nothing, note: 'Checking…'}
+    attempt
+      response = waitForIt fetch path, options
+      data = waitForIt response.json()
+      unless response.ok
+        return @setState {note: data.msg or 'Check the two fields.'}
+      note = if find then 'Count updated.' otherwise 'Saved. Open the link in a second browser.'
+      @setState {note, link: data}
+    onFail
+      @setState {note: 'Could not reach the app. Look up the name before trying again.'}
+    regardless
+      @setState {busy: no}
+
+  result: (link) ->
+    url = "#{location.origin}/go/#{link.slug}"
+    div '.ticket', ->
+      div '.address', ->
+        p '.tag', 'YOUR SHORT LINK'
+        a {href: url, target: '_blank', rel: 'noopener noreferrer'}, url
+        p '.target', "→ #{link.target}"
+      div '.total', ->
+        strong String(link.visits)
+        p '.tag', 'REDIRECTS'
+
+  present: ->
+    main =>
+      p '.tag', 'CODE COME UP     /     04'
+      h1 'URL Shortener'
+      p '.intro', 'Give a Code Come Up, MambaScript, Kofu or Wardell page a shorter address.'
+      form {onsubmit: @send}, =>
+        label {for: 'target'}, 'Destination'
+        input {id: 'target', name: 'target', placeholder: 'https://kofu.codecomeup.com/docs/components/', maxlength: 2048}
+        label {for: 'slug'}, 'Short name'
+        div '.path', ->
+          strong '/go/'
+          input {id: 'slug', name: 'slug', placeholder: 'class', maxlength: 32}
+        div '.buttons', =>
+          button {type: 'submit', value: 'save', disabled: @state.busy}, 'Create link'
+          button {type: 'submit', value: 'find', disabled: @state.busy}, 'Look up count'
+      p '.notice', {role: 'status'}, @state.note
+      @result @state.link if @state.link
+
+mount Shortener, document.querySelector('#app')

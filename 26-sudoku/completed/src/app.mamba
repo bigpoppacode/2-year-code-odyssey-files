@@ -1,0 +1,50 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, header, div, h1, p, span, button, aside} from '@codecomeup/kofu/view'
+grab {puzzle, row, col, conflicts, solved, enter, hint} from './rules.js'
+
+blueprint Nine inheritsFrom Komponent
+  state: -> {grid: puzzle, selected: 2}
+
+  square: (digit, i, bad) ->
+    name = if puzzle[i] then 'clue' otherwise 'entry'
+    name += ' chosen' if i is @state.selected
+    name += ' bad' if bad
+    label = "Row #{row(i) + 1} column #{col(i) + 1} • #{digit or 'empty'}"
+    label += ' conflict' if bad
+    attrs =
+      className: name
+      'aria-label': label
+      disabled: Boolean puzzle[i]
+      onclick: => @setState {selected: i}
+    button attrs, String(digit or '')
+
+  present: ->
+    grid = @state.grid
+    index = @state.selected
+    bad = conflicts grid
+    left = grid.filter((n) -> n is 0).length
+    note = "#{left} blanks"
+    note = 'Conflict • check pink cells' if bad.some Boolean
+    note = 'Solved' if solved grid
+    write = (n) => @setState {grid: enter(grid, index, n)}
+    main =>
+      header =>
+        span 'Code Come Up  /  26'
+        span 'Sudoku'
+      div '.row', =>
+        h1 'Nine Squares'
+        button {onclick: => @setState {grid: puzzle, selected: 2}}, 'Reset'
+      div '.game', =>
+        div '.grid', =>
+          grid.forEach (digit, i) => @square digit, i, bad[i]
+        aside =>
+          div '.keys', =>
+            [1,2,3,4,5,6,7,8,9].forEach (n) =>
+              button {onclick: => write n}, String n
+          div '.actions', =>
+            button {onclick: => write 0}, 'Erase'
+            button '.primary', {onclick: => @setState {grid: hint(grid, index)}}, 'Hint'
+          p '.status', {role: 'status'}, note
+          p '.hint', 'Select a square and enter a digit. Gray clues stay locked. Use 1–9 once in every row, column and box.'
+
+mount Nine, document.querySelector('#app')

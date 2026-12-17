@@ -1,0 +1,75 @@
+* { box-sizing: border-box }
+:root { --ink: #192e38; --paper: #fff8e8; --hot: #ff6543; --line: #b6b5a5 }
+body {
+  margin: 0; color: var(--ink); background: #ede7d5;
+  font: 16px system-ui, sans-serif;
+}
+main { width: min(92%, 820px); margin: 4vh auto; padding-bottom: 18px }
+header, .line, .times { display: flex; justify-content: space-between; align-items: center }
+header { border-bottom: 3px solid; margin-bottom: 18px; padding-bottom: 10px }
+h1, h2, p { margin: 0 }
+h1 { font: italic bold 52px Georgia, serif; letter-spacing: -.05em }
+header span, .line h2, .times, .row span, [role=status] {
+  font: 700 14px ui-monospace, monospace; letter-spacing: .06em;
+}
+.deck {
+  display: grid; grid-template-columns: 32% minmax(0, 1fr); align-items: center;
+  background: var(--ink); color: var(--paper); border-radius: 18px; padding: 24px; gap: 30px;
+}
+.sleeve {
+  display: grid; place-items: center; position: relative; aspect-ratio: 1; overflow: hidden;
+  background: repeating-linear-gradient(135deg, #ff6543 0 10%, #ffbb56 10% 15%, #ffdf94 15% 20%, #4aa499 20% 30%);
+  border-radius: 7px;
+}
+.sleeve span { font: italic bold 2rem Georgia; position: absolute; color: var(--ink) }
+.disc {
+  width: 86%; aspect-ratio: 1; border-radius: 50%; box-shadow: 4px 6px 10px #18232766;
+  background: radial-gradient(circle, #ffca64 0 25%, transparent 26%),
+    conic-gradient(#0000, #fff3, #0000 28%, #0000 53%, #fff3, #0000 82%),
+    repeating-radial-gradient(#101822 0 3px, #263746 3px 4px);
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: no-preference) { .live .disc { animation: spin 3s linear infinite } }
+[role=status] { color: #ffca64; text-transform: uppercase }
+.panel h2 { font-size: clamp(21px, 4vw, 28px); margin: 8px 0 14px; overflow-wrap: anywhere }
+input[type=range] { accent-color: var(--hot); width: 100%; margin: 0; height: 30px; cursor: pointer }
+.times { color: #d8e3de }
+.controls { display: flex; gap: 9px; margin-top: 18px }
+button {
+  min-height: 44px; cursor: pointer; color: inherit; border: 0; background: transparent;
+  font: 700 15px system-ui; padding: 0 8px;
+}
+.controls button { flex: 1; border: 1px solid #9babae; border-radius: 40px }
+.controls .play { background: #ffca64; color: var(--ink); border: 0 }
+button:disabled { opacity: .52; cursor: default }
+button:enabled:hover { text-decoration: underline }
+button:focus-visible, .files:focus-within { outline: 3px solid #e35827; outline-offset: 3px }
+.files {
+  display: block; position: relative; text-align: center; font-weight: bold; padding: 16px 6px;
+  border: 2px dashed #627d7a; border-radius: 12px; background: var(--paper); margin: 16px 0;
+}
+.files input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer }
+[role=alert] { color: #992c16; font-weight: 600 }
+.line { border-bottom: 2px solid }
+.row {
+  display: grid; grid-template-columns: 32px 1fr auto; padding: 6px 8px;
+  align-items: center; border-bottom: 1px solid var(--line);
+}
+.row.active { background: #ffdf9e; box-shadow: inset 4px 0 var(--hot) }
+.row span { text-align: center }
+.song { text-align: left; overflow-wrap: anywhere }
+.move, .clear { text-decoration: underline; font-size: 14px }
+.foot { text-align: center; margin-top: 20px; font-size: 14px }
+@media (max-width: 620px) {
+  main { margin: 14px auto }
+  h1 { font-size: 38px }
+  .deck { grid-template-columns: 100%; padding: 16px; gap: 12px }
+  .sleeve { width: 100%; aspect-ratio: auto; height: 112px }
+  .disc { width: 104px }
+  .sleeve span { font-size: 20px }
+  .panel h2 { margin-bottom: 4px }
+  .controls { gap: 5px; margin-top: 12px }
+  .controls button, .files { font-size: 14px }
+  .row { padding-inline: 4px; grid-template-columns: 26px 1fr auto }
+  .song, .move { font-size: 13px; padding: 4px }
+}

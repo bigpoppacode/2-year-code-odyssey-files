@@ -1,0 +1,27 @@
+grab assert from 'node:assert/strict'
+grab {degrees, placeLabel, sample, unpack, searchURL, forecastURL} from './src/forecast.mamba'
+
+assert.equal degrees(0, 'F'), '32°F'
+assert.equal degrees(-40, 'F'), '-40°F'
+assert.equal degrees(1.4, 'F'), '35°F'
+assert.equal degrees(nothing, 'C'), '—'
+present 'Units passed'
+
+report = unpack sample
+assert.equal report.now, 0
+assert.equal report.days.length, 5
+assert.deepEqual report.days[0], {date: 'Thu, Jan 7', low: -3, high: 5}
+assert.equal report.days[4].date, 'Mon, Jan 11'
+assert.throws (-> unpack {}), /Incomplete forecast/
+present 'Dates and temperatures passed'
+
+city = {name: 'Springfield', admin1: 'Illinois', latitude: 39.8, longitude: -89.64}
+assert.equal placeLabel(city), 'Springfield, Illinois'
+lookup = make URL searchURL('  A & B  ')
+assert.equal lookup.searchParams.get('name'), 'A & B'
+params = (make URL forecastURL(city)).searchParams
+assert.equal params.get('longitude'), '-89.64'
+assert.equal params.get('latitude'), '39.8'
+assert.equal params.get('forecast_days'), '6'
+assert.equal params.get('timezone'), 'auto'
+present 'Locations and URLs passed'

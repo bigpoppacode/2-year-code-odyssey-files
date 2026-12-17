@@ -1,0 +1,32 @@
+grab {randomBytes} from 'node:crypto'
+grab {problem} from '@codecomeup/wardell'
+
+token = -> randomBytes(16).toString 'hex'
+
+install = (api, now) ->
+  films = make Map()
+  api.post '/films', (ctx) ->
+    bytes = ctx.request.body
+    unless Buffer.isBuffer(bytes) and bytes.subarray(0,4).toString('hex') is '1a45dfa3'
+      panic problem 400, 'Choose a WebM clip.'
+    title = String(ctx.query.title or '').trim()
+    cover = ctx.query.cover
+    unless title and title.length <= 60 and cover in ['Sunrise','Tide']
+      panic problem 400, 'Check the title and cover.'
+    panic problem 409, 'Catalog full. Restart the workshop.' if films.size >= 12
+    id = token()
+    metadata = {id, title, cover}
+    films.set id, {metadata, bytes}
+    metadata
+
+  api.get '/films', ->
+    rows = Array.from films.values()
+    {films:rows.map (row) -> row.metadata}
+
+  api.get '/watch/:id', (ctx) ->
+    row = films.get ctx.params.id
+    panic problem 404, 'Film unavailable.' unless row
+    ctx.response.set 'X-Content-Type-Options', 'nosniff'
+    ctx.response.type('video/webm').send row.bytes
+
+share install

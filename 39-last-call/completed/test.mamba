@@ -1,0 +1,43 @@
+grab assert from 'node:assert/strict'
+grab createApp from './app.mamba'
+
+clock = {ms:1000}
+app = createApp {port:0}, (-> clock.ms)
+attempt
+  address = waitForIt app.start()
+  root = "http://127.0.0.1:#{address.port}/api/"
+  send = (path, data, status = 200, headers = {}) ->
+    options = {headers}
+    if data
+      options.method = 'POST'
+      if Buffer.isBuffer data
+        headers['Content-Type'] = 'application/octet-stream'
+        options.body = data
+      otherwise
+        headers['Content-Type'] = 'application/json'
+        options.body = JSON.stringify data
+    response = waitForIt fetch root + path, options
+    result = waitForIt response.json()
+    assert.equal response.status, status, "#{path} returned #{response.status}"
+    result
+
+  seller = waitForIt send 'accounts', {name:'Studio'}
+  one = waitForIt send 'accounts', {name:'Juniper'}
+  two = waitForIt send 'accounts', {name:'Reed'}
+  waitForIt send 'list', {key:seller.key, title:'Paper telescope', seconds:5}
+  waitForIt send 'bid', {key:seller.key, amount:5}, 403
+  waitForIt send 'bid', {key:'unknown', amount:5}, 403
+  waitForIt send 'bid', {key:one.key, amount:12}
+  waitForIt send 'bid', {key:two.key, amount:12}, 400
+  clock.ms = 5999
+  waitForIt send 'bid', {key:two.key, amount:18}
+  before = waitForIt send 'lot'
+  assert.equal before.winner, nothing
+  clock.ms = 6000
+  waitForIt send 'bid', {key:one.key, amount:30, clientTime:5000}, 409
+  after = waitForIt send 'lot'
+  assert.equal after.lot.bids.length, 2
+  assert.deepEqual after.winner, {bidder:'Reed', amount:18, received:5999}
+  present 'The late bid cannot change the winner.'
+regardless
+  waitForIt app.stop()

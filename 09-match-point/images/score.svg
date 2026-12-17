@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="800" height="340" fill="#fffae5" font-family="system-ui, sans-serif">
+<rect width="800" height="340" rx="16" fill="#111635"/>
+<text x="36" y="41" font-size="15" letter-spacing="2" fill="#51efd0">MATCH POINT  /  STATE</text>
+<text x="36" y="87" font-size="32" font-weight="800">A new round keeps the score.</text>
+<path stroke="#454f84" d="M36 150H764M36 206H764M36 262H764M302 111V318M500 111V318"/>
+<g font-size="17" fill="#c3d0ff"><text x="36" y="134">Action</text><text x="328" y="134">Moves</text><text x="532" y="134"><tspan x="545">X</tspan><tspan x="610">Draws</tspan><tspan x="720">O</tspan></text></g>
+<g font-size="21"><text x="36" y="186">X wins the first round</text><text x="36" y="242">Next round</text><text x="36" y="298">Reset match</text></g>
+<g font-size="20" font-family="monospace"><text x="328" y="186">[1,4,2,5,3]</text><text x="328" y="242">[]</text><text x="328" y="298">[]</text><g xml:space="preserve"><text fill="#ff896c" x="532" y="186"><tspan x="545">1</tspan><tspan x="631">0</tspan><tspan x="720">0</tspan></text><text x="532" y="242" fill="#ff896c"><tspan x="545">1</tspan><tspan x="631">0</tspan><tspan x="720">0</tspan></text><text x="532" y="298"><tspan x="545">0</tspan><tspan x="631">0</tspan><tspan x="720">0</tspan></text></g></g></svg>

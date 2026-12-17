@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" font-family="system-ui,sans-serif" fill="#173d36">
+<title>Change a nine-dollar lunch to twelve dollars. Food changes from $13.25 to $16.25 and February changes from $16 to $19.</title>
+<rect width="840" height="420" rx="18" fill="#f1f2e8"/>
+<text x="38" y="42" font-size="16" letter-spacing="2" font-family="monospace">POCKET LEDGER   /   FEBRUARY</text>
+<text x="38" y="95" font-size="34" font-weight="700">Did we spend another three dollars?</text>
+<g font-size="17" font-weight="700" letter-spacing="1"><text x="40" y="146">RECEIPT</text><text x="365" y="146">FOOD</text><text x="620" y="146">MONTH</text></g>
+<g stroke="#729387" stroke-width="3"><path d="M220 194H620M220 287H620"/></g>
+<g fill="#fffef8" stroke="#c8d7c8"><rect x="38" y="162" width="186" height="64" rx="12"/><rect x="364" y="162" width="138" height="64" rx="12"/><rect x="620" y="162" width="181" height="64" rx="12"/></g>
+<g fill="#ffcb61"><rect x="38" y="255" width="186" height="64" rx="12"/><rect x="364" y="255" width="138" height="64" rx="12"/><rect x="620" y="255" width="181" height="64" rx="12"/></g>
+<g text-anchor="middle" font-weight="bold" font-size="23">
+<text x="131" y="202">Lunch $9</text><text x="433" y="202">$13.25</text><text x="711" y="202">$16.00</text>
+<text x="131" y="295">Lunch $12</text><text x="433" y="295">$16.25</text><text x="711" y="295">$19.00</text>
+</g>
+<g text-anchor="middle" font-size="15"><text x="294" y="183">+ $4.25</text><text x="294" y="276">+ $4.25</text><text x="561" y="183">+ $2.75</text><text x="561" y="276">+ $2.75</text>
+<text x="294" y="241" font-weight="700">Coffee</text><text x="561" y="241" font-weight="700">Bus</text>
+<text x="420" y="378" font-size="20">One corrected receipt. Two totals rise by $3. Still three purchases.</text></g>
+</svg>

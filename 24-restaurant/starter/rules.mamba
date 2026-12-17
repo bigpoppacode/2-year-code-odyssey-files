@@ -1,0 +1,7 @@
+grab {problem} from '@codecomeup/wardell'
+seed = -> {}
+view = (db, me, route) -> {}
+edit = (db, me, action, take) ->
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

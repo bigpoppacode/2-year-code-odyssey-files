@@ -1,0 +1,24 @@
+line = 'Bright stars above the city.'
+
+fresh = -> {text: '', start: -1, end: -1, typed: 0, errors: 0}
+
+edit = (run, text, now) ->
+  return run if run.end >= 0
+  old = run.text
+  return Object.assign({}, run, {text}) if old.length and text is old.slice(0, -1)
+  return run unless text.startsWith(old) and text.length is old.length + 1
+  return run if text.length > line.length
+  start = if run.start < 0 then now otherwise run.start
+  end = if text is line then now otherwise -1
+  errors = run.errors
+  errors += 1 if text[old.length] isnt line[old.length]
+  {text, start, end, errors, typed: run.typed + 1}
+
+stats = (run, now) ->
+  stop = if run.end < 0 then now otherwise run.end
+  ms = if run.start < 0 then 0 otherwise stop - run.start
+  wpm = if ms > 0 then Math.round(run.text.length * 12000 / ms) otherwise 0
+  accuracy = if run.typed then Math.round(100 * (1 - run.errors / run.typed)) otherwise 100
+  {wpm, accuracy, seconds: (ms / 1000).toFixed(1)}
+
+share {line, fresh, edit, stats}

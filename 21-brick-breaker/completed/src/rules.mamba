@@ -1,0 +1,69 @@
+setup = (drill) ->
+  bricks = []
+  if drill
+    bricks = [{x: 44, y: 72}, {x: 152, y: 32}]
+  else
+    forEvery row in [0,1,2]
+      forEvery col in [0,1,2,3,4]
+        bricks.push {x: 24 + 64 * col, y: 32 + 24 * row}
+  {drill, bricks, lives: 3, hits: 0, bat: 180, x: 180, y: 265, live: no, note: 'Ready'}
+
+aim = (game, center) ->
+  bat = Math.max 36, Math.min(324, center)
+  x = if game.live then game.x otherwise bat
+  Object.assign {}, game, {bat, x}
+
+serve = (game) ->
+  return game if game.live or not game.lives or not game.bricks.length
+  ball = {x: game.bat, y: 265, dx: 1, dy: -2}
+  if game.drill
+    if game.hits is 0
+      ball = {x: 106, y: 77, dx: -2, dy: 2}
+    else
+      ball.dx = 0
+  Object.assign {}, game, ball, {live: yes, note: 'In play'}
+
+step = (old) ->
+  return old unless old.live
+  g = Object.assign {}, old
+  g.x += g.dx
+  g.y += g.dy
+  if g.x < 5 or g.x > 355
+    g.dx *= -1
+    g.x = old.x
+  if g.y < 5
+    g.dy *= -1
+    g.y = old.y
+
+  brick = g.bricks.find (b) ->
+    across = g.x + 5 > b.x and g.x - 5 < b.x + 56
+    across and g.y + 5 > b.y and g.y - 5 < b.y + 16
+  if brick
+    if old.x + 5 <= brick.x or old.x - 5 >= brick.x + 56
+      g.dx *= -1
+      g.x = old.x
+      g.note = 'Side hit'
+    else
+      g.dy *= -1
+      g.y = old.y
+      g.note = 'Top or bottom hit'
+    g.bricks = g.bricks.filter (item) -> item isnt brick
+    g.hits += 1
+    unless g.bricks.length
+      g.live = no
+      g.note = 'Wall cleared'
+
+  if old.y <= 265 and g.y > 265 and Math.abs(g.x - g.bat) <= 41
+    g.dy = -2
+    g.dx = (g.x - g.bat) / 16
+    g.y = 265
+    g.note = 'Return'
+  if g.y >= 305
+    g.live = no
+    g.lives -= 1
+    g.x = g.bat
+    g.y = 265
+    g.note = if g.lives then 'Miss • serve again' otherwise 'Game over'
+  g
+
+share {setup, aim, serve, step}

@@ -1,0 +1,29 @@
+score = (answer, guess) ->
+  spare = []
+  tiles = guess.split('').map (letter, i) ->
+    return 'hit' if answer[i] is letter
+    spare.push answer[i]
+    'miss'
+  tiles.map (mark, i) ->
+    return mark if mark is 'hit'
+    slot = spare.indexOf guess[i]
+    return 'miss' if slot < 0
+    spare.splice slot, 1
+    'near'
+
+deal = (answer) -> {answer, rows: [], result: ''}
+
+submit = (game, text) ->
+  return game if game.result
+  return game unless /^[A-Za-z]{5}$/.test text
+  guess = text.toUpperCase()
+  answer = game.answer
+  rows = game.rows.concat [{guess, marks: score(answer, guess)}]
+  result = ''
+  if guess is answer
+    result = "Solved in #{rows.length}!"
+  else if rows.length is 6
+    result = "Answer • #{answer}"
+  {answer, rows, result}
+
+share {deal, submit, score}

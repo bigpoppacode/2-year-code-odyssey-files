@@ -1,0 +1,45 @@
+grab {problem} from '@codecomeup/wardell'
+seed = ->
+  products: [{name:'Zine', cents:850}, {name:'Print', cents:1200}]
+  carts: {Kai:[0,0], Sol:[0,0]}
+  orders: []
+
+view = (db, me, route) ->
+  orders = db.orders.filter (order) -> me is 'Ren' or order.buyer is me
+  {orders, products:db.products, cart:db.carts[me] or []}
+
+edit = (db, me, action, take) ->
+  if action in ['price','add','remove']
+    index = db.products.findIndex (item) -> item.name is take('name')
+    panic problem 404, 'Choose an item.' if index < 0
+    if action is 'price'
+      panic problem 403, 'Seller only.' unless me is 'Ren'
+      cents = Number take('cents')
+      unless Number.isInteger(cents) and 1 <= cents <= 99999
+        panic problem 400, 'Use whole cents between 1 and 99999.'
+      db.products[index].cents = cents
+      return 'Future orders use the new price.'
+    panic problem 403, 'Choose a customer.' if me is 'Ren'
+    change = if action is 'add' then 1 otherwise -1
+    quantity = db.carts[me][index] + change
+    panic problem 400, 'Use 0 to 9 copies.' unless 0 <= quantity <= 9
+    db.carts[me][index] = quantity
+    return 'Cart updated.'
+  if action is 'checkout'
+    panic problem 403, 'Choose a customer.' if me is 'Ren'
+    lines = []
+    total = 0
+    forEvery item, index in db.products
+      qty = db.carts[me][index]
+      if qty > 0
+        lines.push {name:item.name, cents:item.cents, qty}
+        total += item.cents * qty
+    panic problem 400, 'Cart empty.' unless total
+    panic problem 409, 'Price changed. Refresh before buying.' unless String(total) is take('expected')
+    id = db.orders.length + 1
+    db.orders.unshift {id, buyer:me, lines, total}
+    db.carts[me] = [0,0]
+    return 'Practice order placed.'
+  panic problem 400, 'Unknown action.'
+
+share {seed, view, edit}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 384" font-family="system-ui" fill="#fff7e6">
+<title>The author sets the audience</title>
+<rect x="1" y="1" width="798" height="382" rx="22" fill="#17151f" stroke="#48425b"/>
+<text x="28" y="47" font-size="27" font-weight="bold">Jay can see both posts. Can Lex?</text>
+<g text-anchor="middle">
+<rect x="37" y="84" width="469" height="152" rx="76" fill="#173839" stroke="#91e5d4"/>
+<rect x="294" y="150" width="469" height="152" rx="76" fill="#42335d" fill-opacity=".65" stroke="#c4afff"/>
+<text x="222" y="121" fill="#91e5d4" font-size="18">Mira’s audience</text><text x="580" y="280" fill="#d8caff" font-size="18">Lex’s audience</text>
+<path d="M174 192H626" stroke="#e9dbcc" stroke-width="2" stroke-dasharray="5 7"/>
+<g font-size="21" font-weight="bold" fill="#191821">
+<rect x="93" y="166" width="130" height="52" rx="26" fill="#91e5d4"/><text x="158" y="199">Mira</text>
+<rect x="335" y="166" width="130" height="52" rx="26" fill="#fbd474"/><text x="400" y="199">Jay</text>
+<rect x="577" y="166" width="130" height="52" rx="26" fill="#c4afff"/><text x="642" y="199">Lex</text></g>
+<text x="400" y="349" fill="#cbc7dc" font-size="19">Mira and Lex share a friend. Each sees only their own post.</text></g></svg>

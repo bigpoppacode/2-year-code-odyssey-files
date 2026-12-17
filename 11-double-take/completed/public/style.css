@@ -1,0 +1,57 @@
+* { box-sizing: border-box }
+:root { --ink:#192642; --paper:#fff9e8; --blue:#2846bc; --gold:#ffcb40 }
+body {
+  margin:0; background:#f5eedc; color:var(--ink);
+  font:16px Arial,sans-serif;
+  background-image:radial-gradient(#dfd6be 1px,transparent 1px);
+  background-size:14px 14px;
+}
+main { width:min(92%,520px); margin:0 auto; padding:22px 0; text-align:center }
+header,.stats,.actions { display:flex; justify-content:space-between }
+header,.stats span,.caption,.number { font:bold 12px monospace; letter-spacing:.08em }
+header { border-block:2px solid; padding:7px 0 }
+h1 {
+  margin:6px 0 12px; font:bold italic clamp(40px,11vw,68px)/1 Georgia,serif;
+  letter-spacing:-.065em; text-shadow:2px 3px var(--gold);
+}
+.stats { padding:8px 0; background:var(--ink); color:var(--paper); border-radius:12px }
+.stats div { flex:1 }
+.stats div + div { border-left:1px solid #64708a }
+.stats span { text-transform:uppercase; color:var(--gold); font-size:clamp(10px,2.4vw,12px) }
+strong { display:block; font-size:23px }
+.status { margin:13px 0; font-weight:bold }
+.board { display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
+button {
+  font:inherit; cursor:pointer; background:var(--paper); color:inherit;
+  border:2px solid var(--ink); border-radius:12px; box-shadow:0 3px var(--ink);
+}
+button:disabled { cursor:default; opacity:1 }
+button:enabled:hover { transform:translateY(-2px) }
+button:focus-visible { outline:3px solid #d93a00; outline-offset:2px }
+.tile {
+  position:relative; height:clamp(88px,21vw,120px); display:grid;
+  place-items:center; padding:0; container-type:inline-size;
+}
+.number,.tick,.caption { position:absolute }
+.number { top:6px; left:7px }
+.tick { top:3px; right:6px; font-weight:bold }
+.caption { bottom:6px; text-transform:uppercase; font-size:11px }
+.found { background:#cdf1d8 }
+.Hidden { color:white; background:var(--blue) }
+.Hidden::before { content:''; position:absolute; inset:4px; border:1px solid #7188ed; border-radius:7px }
+.Hidden .number { top:8px; left:10px }
+.shape { width:min(42cqw,48px); aspect-ratio:1; background:#ff704f }
+.Hidden .shape {
+  border:3px double var(--paper); background:var(--gold);
+  transform:rotate(45deg) scale(.65); box-shadow:inset 0 0 0 6px var(--blue);
+}
+.Sun .shape { border-radius:50%; background:#ffae16; border:4px solid #da5900 }
+.Moon .shape { border-radius:50%; background:#6447c0; clip-path:polygon(0 0,60% 0,37% 27%,37% 56%,64% 73%,100% 65%,100% 100%,0 100%) }
+.Drop .shape { background:#1382bc; border-radius:0 60% 60%; transform:rotate(45deg) scale(.78) }
+.Bloom .shape { background:#e84576; border-radius:50%; transform:scale(.54); box-shadow:0 -1.18em #e84576,0 1.18em #e84576,1.18em 0 #e84576,-1.18em 0 #e84576 }
+.Bolt .shape { clip-path:polygon(52% 0,94% 0,63% 39%,94% 39%,15% 100%,34% 56%,9% 56%) }
+.Peak .shape { background:#087664; clip-path:polygon(0 95%,50% 5%,100% 95%) }
+.actions { margin-top:20px; gap:12px }
+.actions button { flex:1; padding:11px; font-weight:bold }
+.actions [aria-pressed=true] { background:var(--gold) }
+.hint { font-size:14px; margin:16px 0 0 }

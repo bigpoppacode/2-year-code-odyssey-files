@@ -1,0 +1,39 @@
+grab {input, problem, reply} from '@codecomeup/wardell'
+grab {Member, Follow, Post, Answer} from './models.mamba'
+
+# Every signed-in writer can read the room. Only some roots go on Home.
+room = (ctx) ->
+  me = ctx.user.name
+  links = waitForIt Follow.where({reader: me}).all()
+  following = links.map (row) -> row.writer
+  members = waitForIt Member.where({}).select('name').all()
+  names = members.map (member) -> member.name
+  rows = waitForIt Post.where({}).latest 'createdAt'
+  answers = waitForIt Answer.where({}).ascending 'createdAt'
+  threads = []
+  forEvery post in rows
+    id = post._id
+    author = post.author
+    onHome = author is me or following.includes(author)
+    matches = answers.filter (item) -> item.postId is id
+    replies = matches.map (item) -> {author: item.author, message: item.message}
+    threads.push {id, author, onHome, message: post.message, replies}
+  {me, names, following, threads}
+
+# The client supplies words. The signed-in account supplies the byline.
+body = input.object message: input.text trim: yes, min: 1, max: 280
+
+publish = (ctx) ->
+  {message} = ctx.body body
+  post = waitForIt Post.create {author: ctx.user.name, message}
+  reply 201, id: post._id
+
+answer = (ctx) ->
+  postId = ctx.param 'id', input.objectId()
+  post = waitForIt Post.find postId
+  panic problem 404, 'Thread not found.' unless post
+  {message} = ctx.body body
+  waitForIt Answer.create {postId, author: ctx.user.name, message}
+  reply 201, {saved: yes}
+
+share {room, publish, answer}

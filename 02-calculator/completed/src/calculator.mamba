@@ -1,0 +1,63 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {main, h1, div, p, button} from '@codecomeup/kofu/view'
+grab {fresh, press, symbol} from './keys.js'
+
+keys = [
+  'Escape', '±', 'Backspace', '/'
+  '7', '8', '9', '*'
+  '4', '5', '6', '-'
+  '1', '2', '3', '+'
+  '0', '.', '='
+]
+
+blueprint Calculator inheritsFrom Komponent
+  state: -> fresh()
+
+  send: (key) -> @setState press(@state, key)
+
+  komponentDidMount: ->
+    @handle = (event) =>
+      return if event.ctrlKey or event.metaKey or event.altKey
+      return if event.key is 'Enter' and event.target.tagName is 'BUTTON'
+      key = if event.key is 'Enter' then '=' otherwise event.key
+      return unless key in keys
+      event.preventDefault()
+      event.target.blur() if event.target.tagName is 'BUTTON'
+      @send key
+    window.addEventListener 'keydown', @handle
+
+  komponentWillUnmount: ->
+    window.removeEventListener 'keydown', @handle
+
+  keycap: (key) ->
+    label = symbol key
+    label = 'AC' if key is 'Escape'
+    label = '⌫' if key is 'Backspace'
+    style = 'digit'
+    style = 'action' if key in ['Escape', 'Backspace', '±']
+    style = 'operator' if key in ['+', '-', '*', '/']
+    style = 'equals' if key is '='
+    click = (event) =>
+      event.target.blur() if event.detail > 0
+      @send key
+    attrs = {className: style, onclick: click}
+    attrs['aria-label'] = 'Delete last digit' if key is 'Backspace'
+    attrs['aria-label'] = 'Change sign' if key is '±'
+    attrs['aria-label'] = 'All clear' if key is 'Escape'
+    button attrs, label
+
+  present: ->
+    main =>
+      p '.brand', 'CODE COME UP   /   02'
+      h1 'Calculator'
+      div '.case', =>
+        div '.screen', =>
+          p '.line', @state.line or 'Ready'
+          size = if @state.text.length > 10 then 'small' otherwise 'large'
+          p {role: 'status', className: size}, @state.text
+        div '.pad', =>
+          forEvery key in keys
+            @keycap key
+      p '.hint', 'Backspace deletes a digit. Esc clears all.'
+
+mount Calculator, document.querySelector('#app')

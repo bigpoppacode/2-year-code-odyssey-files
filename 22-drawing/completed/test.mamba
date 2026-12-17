@@ -1,0 +1,16 @@
+grab assert from 'node:assert/strict'
+grab {point, blank, add, undo, redo} from './src/rules.mamba'
+
+box = {left: 10, top: 20, width: 320, height: 180}
+middle = point box, 170, 110
+assert.deepEqual middle, {x: 480, y: 270}
+wave = {points: [middle, point(box, 330, 200)]}
+dot = {points: [middle]}
+two = add add(blank(), wave), dot
+one = undo two
+assert.deepEqual one.strokes, [wave]
+assert.deepEqual redo(one), two
+assert.equal redo(two), two
+assert.equal add(one, wave).spare, null
+assert.deepEqual undo(blank()), blank()
+present 'Scaling, one-stroke undo and redo passed.'

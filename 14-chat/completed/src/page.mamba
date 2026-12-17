@@ -1,0 +1,25 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  screen: (data, me, route) ->
+    div '.split', =>
+      div '.paper', =>
+        p '.tag', 'On air / rooms'
+        h2 data.room
+        forEvery room in data.rooms
+          @link "Join #{room}", room
+        p 'Everyone can join either room.'
+      div '.card', =>
+        p '.tag', "#{data.messages.length} messages · checks every 1.2 s"
+        p 'Start the conversation.' unless data.messages.length
+        forEvery line in data.messages
+          div '.bubble', {key:line.id}, =>
+            strong "#{line.by}   "
+            span line.text
+        @compose 'Send', 'send', (=>
+          @field 'Message', 'text', {maxlength:240}
+        ), {room:data.room}
+
+mount Lesson, document.querySelector('#app')

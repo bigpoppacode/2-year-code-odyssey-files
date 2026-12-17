@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="368" viewBox="0 0 800 368" fill="#182b40" font-family="system-ui,sans-serif">
+<rect width="800" height="368" fill="#f8f5ee"/>
+<text x="34" y="42" font-family="monospace" fill="#b83d16" font-size="15" letter-spacing="2">DAYLINE  /  OPENING A SAVED LINK</text>
+<text x="34" y="86" font-size="33" font-weight="bold" font-family="Georgia,serif">The browser keeps the part after #.</text>
+<rect x="34" y="114" width="360" height="60" rx="12" fill="#ddecff"/><rect x="405" y="114" width="360" height="60" rx="12" fill="#ffe1ce"/>
+<g text-anchor="middle"><g font-family="monospace" font-size="21"><text x="214" y="152">http://127.0.0.1:4435/</text><text x="585" y="152">#/thread/…</text></g>
+<g fill="none" stroke-width="3"><path d="M214 176V219M203 208L214 220 225 208" stroke="#244f8e"/><path d="M585 176V219M574 208L585 220 596 208" stroke="#b83d16"/></g>
+<g font-size="22" font-weight="bold"><text x="214" y="256">Wardell</text><text x="585" y="256">Kofu</text></g>
+<g font-size="18"><text x="214" y="291">Serves the page, then sends</text><text x="214" y="318">room data after sign-in.</text><text x="585" y="291">Reads the thread ID and finds</text><text x="585" y="318">the post in that data.</text></g></g></svg>

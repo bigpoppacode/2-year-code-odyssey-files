@@ -1,0 +1,25 @@
+grab {Account, Model} from '@codecomeup/wardell'
+
+blueprint Member inheritsFrom Account
+  @text 'name'
+  @email 'email', normalize: yes, unique: yes
+  @password 'password'
+
+# Order matters. Kai reading Ren and Ren reading Kai are two rows.
+blueprint Follow inheritsFrom Model
+  @text 'reader'
+  @text 'writer'
+  @unique ['reader','writer']
+
+blueprint Post inheritsFrom Model
+  @text 'author'
+  @text 'message'
+  @timestamps()
+
+blueprint Answer inheritsFrom Model
+  @text 'postId'
+  @text 'author'
+  @text 'message'
+  @timestamps()
+
+share {Member, Follow, Post, Answer}

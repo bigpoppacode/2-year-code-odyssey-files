@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 302" width="1140" height="302" role="img" aria-labelledby="t d">
+<title id="t">2 Year Code Odyssey</title>
+<desc id="d">Code Come Up. A game grid, a chat bubble and a command line joined by one golden path.</desc>
+<defs>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#dad5c5" opacity=".19"/></pattern>
+ <linearGradient id="bg"><stop stop-color="#111116"/><stop offset="1" stop-color="#202025"/></linearGradient>
+</defs>
+<rect width="1140" height="302" rx="24" fill="url(#bg)"/>
+<rect x="630" width="510" height="302" rx="24" fill="url(#dots)"/>
+<g font-family="monospace" font-weight="700" letter-spacing="3" fill="#ffda76" font-size="17">
+<text x="50" y="57">CODE COME UP  /  BIG POPPA CODE</text>
+<text x="51" y="257" fill="#b4e5ff">MAMBASCRIPT   +   KOFU   +   WARDELL</text></g>
+<g font-family="Arial,sans-serif" font-weight="900" fill="#fff9e9" font-size="72" letter-spacing="-3">
+<text x="46" y="139">2 Year</text><text x="47" y="209">Code Odyssey</text></g>
+<path d="M540 161H690Q720 161 720 131V114Q720 84 750 84H977Q1007 84 1007 114V188Q1007 218 977 218H740" stroke="#ffda76" fill="none" stroke-width="3"/>
+<g stroke="#ffda76" fill="#19191c" stroke-width="3"><rect x="618" y="68" width="144" height="144" rx="21"/><circle cx="560" cy="161" r="6"/><circle cx="740" cy="218" r="6"/></g>
+<g stroke="#6c6554" stroke-width="2"><path d="M668 79V201 M712 79V201 M629 118H751 M629 162H751"/></g>
+<g stroke="#ffda76" stroke-width="6" fill="none" stroke-linecap="round"><path d="M638 88l16 16m0 -16l-16 16m24 27l20 20m0 -20l-20 20m45 24l19 19m0 -19l-19 19"/></g>
+<g stroke="#99e0fd" stroke-width="5" fill="none"><circle cx="734" cy="96" r="12"/><circle cx="646" cy="183" r="12"/><circle cx="734" cy="140" r="12"/></g>
+<path d="M836 56h80q19 0 19 19v32q0 19-19 19h-48l-25 22v-22h-7q-19 0-19-19V75q0-19 19-19" fill="#9edffa"/>
+<path d="M840 81h73m-73 19h43" stroke="#15171c" stroke-width="6" stroke-linecap="round"/>
+<rect x="892" y="158" width="180" height="94" rx="14" fill="#ffda76"/>
+<path d="M920 184l24 21-24 21m40-2h66" stroke="#18181b" stroke-width="8" fill="none"/>
+</svg>

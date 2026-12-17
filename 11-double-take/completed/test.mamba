@@ -1,0 +1,51 @@
+grab assert from 'node:assert/strict'
+grab {deal, flip, hide, won} from './src/game.mamba'
+
+# One piece of cardboard cannot be a pair.
+start = deal no
+one = flip start, 1
+assert.deepEqual one.up, [1]
+assert.deepEqual flip(one, 1).found, []
+assert.equal flip(one, 1), one
+assert.equal one.turns, 0
+assert.deepEqual start.up, []
+assert.equal flip(one, 99), one
+pair = flip one, 8
+assert.deepEqual pair.found, [1,8]
+assert.equal pair.turns, 1
+assert.equal flip(pair, 1), pair
+present 'Two different Suns make one pair.'
+
+# A third click must leave the miss alone.
+miss = flip one, 2
+assert.deepEqual miss.up, [1,2]
+assert.equal miss.turns, 1
+assert.deepEqual flip(miss, 8).up, [1,2]
+assert.equal flip(miss, 8), miss
+assert.equal hide(one), one
+again = hide miss
+assert.deepEqual again.up, []
+assert.equal again.turns, 1
+assert.deepEqual miss.up, [1,2]
+present 'The lock lasts until hide.'
+
+# Finish after one miss.
+result = again
+forEvery id in [1,8,2,10,3,5,4,11,6,12,7,9]
+  assert.equal won(result), no
+  result = flip result, id
+assert.equal won(result), yes
+assert.equal result.turns, 7
+assert.equal flip(result, 2), result
+present 'Six pairs in seven turns.'
+
+# A predictable shuffle makes the old slot numbers useless.
+mixed = deal yes, (-> 0)
+ids = mixed.cards.map (card) -> card.id
+assert.deepEqual ids, [2,3,4,5,6,7,8,9,10,11,12,1]
+forEvery card in mixed.cards
+  assert.equal card.face, start.cards[card.id - 1].face
+  twins = mixed.cards.filter (item) -> item.face is card.face
+  assert.equal twins.length, 2
+assert.deepEqual flip(flip(mixed, 8), 1).found, [8,1]
+present 'Shuffling moves both the face and its ID.'

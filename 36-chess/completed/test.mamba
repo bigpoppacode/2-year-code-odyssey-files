@@ -1,0 +1,29 @@
+grab assert from 'node:assert/strict'
+grab {start, options, play, status} from './src/rules.mamba'
+
+game = start()
+assert.equal play(game, 'e2', 'e5'), no
+forEvery move in ['f3','e5','g4','Qh4']
+  game.move move
+assert.equal status(game), 'Checkmate • Black wins'
+assert.deepEqual options(game, 'e1'), []
+assert.equal play(game, 'a2', 'a3'), no
+assert.equal start(game.history({verbose: yes})[0].after).turn(), 'b'
+
+castle = start '4k3/8/8/8/8/8/8/4K2R w K - 0 1'
+assert.equal play(castle, 'e1', 'g1'), yes
+assert.equal castle.get('f1').type, 'r'
+promotion = start '4k3/P7/8/8/8/8/8/4K3 w - - 0 1'
+assert.equal play(promotion, 'a7', 'a8', 'n'), yes
+assert.equal promotion.get('a8').type, 'n'
+assert.equal status(promotion), 'Draw'
+capture = start()
+forEvery move in ['e4','a6','e5','d5']
+  capture.move move
+assert.equal play(capture, 'e5', 'd6'), yes
+assert.equal Boolean(capture.get('d5')), no
+pin = start()
+forEvery move in ['e4','e5','Nc3','Bb4','d3','a6']
+  pin.move move
+assert.deepEqual options(pin, 'c3'), []
+present 'Mate, pin, castle, promotion, draw and en passant passed.'

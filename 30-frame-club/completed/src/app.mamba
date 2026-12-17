@@ -1,0 +1,122 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, div, span, strong, h2, p, a, form, label, input, button, img} from '@codecomeup/kofu/view'
+
+request = (path, data, headers = {}) ->
+  options = {headers}
+  if data
+    options.method = 'POST'
+    if data instanceof File
+      headers['Content-Type'] = 'application/octet-stream'
+      options.body = data
+    otherwise
+      headers['Content-Type'] = 'application/json'
+      options.body = JSON.stringify data
+  response = waitForIt fetch "/api/#{path}", options
+  result = waitForIt response.json()
+  panic make Error(result.msg or 'Request failed.') unless response.ok
+  result
+
+player = document.querySelector 'video'
+key = 'frame-club-v1'
+empty = -> {later:[], favorites:[]}
+
+blueprint Club inheritsFrom Komponent
+  state: -> {films:[], lists:empty(), route:'', query:'', note:''}
+
+  komponentDidMount: ->
+    window.addEventListener 'hashchange', @navigate
+    attempt
+      data = waitForIt request 'films'
+      lists = JSON.parse(localStorage.getItem(key)) or empty()
+      @setState {films:data.films, lists}
+      @navigate()
+    onFail issue
+      @setState {note:issue.message}
+
+  navigate: =>
+    route = location.hash.slice 1
+    film = @state.films.find (row) -> row.id is route
+    player.hidden = not film
+    if film
+      player.src = "/api/watch/#{film.id}"
+    otherwise
+      player.removeAttribute 'src'
+      player.load()
+    @setState {route, query:'', note:''}
+
+  upload: (event) =>
+    event.preventDefault()
+    formNode = event.target
+    data = make FormData formNode
+    query = make URLSearchParams {title:data.get('title'), cover:data.get('cover')}
+    attempt
+      film = waitForIt request "films?#{query}", data.get('clip')
+      formNode.reset()
+      @setState {films:@state.films.concat(film), note:'Uploaded. Search the catalog.'}
+    onFail issue
+      @setState {note:issue.message}
+
+  store: (lists) ->
+    attempt
+      localStorage.setItem key, JSON.stringify(lists)
+      @setState {lists, note:'Lists saved on this device.'}
+    onFail
+      @setState {note:'Check browser storage permissions.'}
+
+  save: (name, id) ->
+    lists = Object.assign {}, @state.lists
+    if lists[name].includes id
+      return @setState {note:'Already in this list.'}
+    lists[name] = lists[name].concat id
+    @store lists
+
+  editor: ->
+    form '.card', {onsubmit:@upload}, =>
+      label =>
+        span 'Title'
+        input {name:'title', required:yes, maxlength:60}
+      label =>
+        span 'Short WebM · 8 MiB max'
+        input {type:'file', name:'clip', required:yes, accept:'video/webm'}
+      div '.grid', =>
+        forEvery cover in ['Sunrise','Tide']
+          label =>
+            img {src:"./#{cover}.svg", alt:''}
+            input {type:'radio', name:'cover', required:yes, value:cover}
+            span cover
+      button 'Upload'
+
+  present: ->
+    route = @state.route
+    films = @state.films
+    lists = @state.lists
+    watched = films.find (film) -> film.id is route
+    section =>
+      div '.buttons', =>
+        a {href:'#catalog'}, 'Catalog'
+        a {href:'#later'}, "Watch Later (#{lists.later.length})"
+        a {href:'#favorites'}, "Favorites (#{lists.favorites.length})"
+        button '.light', {onclick: => @store empty()}, 'Clear lists'
+      p {role:'status'}, @state.note
+      if watched
+        h2 watched.title
+        p "Video ID · #{watched.id.slice(0,8)}"
+        div '.buttons', =>
+          button {onclick: => @save 'later', watched.id}, 'Watch Later'
+          button {onclick: => @save 'favorites', watched.id}, 'Favorites'
+      otherwise
+        if route in ['later','favorites']
+          films = films.filter (film) -> lists[route].includes film.id
+        otherwise
+          @editor()
+        input {type:'search', key:route, 'aria-label':'Search', placeholder:'Search by title', oninput:(e) => @setState {query:e.target.value.toLowerCase()}}
+        results = films.filter (film) => film.title.toLowerCase().includes @state.query
+        p 'No matching films yet.' unless results.length
+        div '.grid', =>
+          forEvery film in results
+            a '.card.stack', {href:"##{film.id}"}, =>
+              img {src:"./#{film.cover}.svg", alt:film.cover}
+              h2 film.title
+              span "Video ID · #{film.id.slice(0,8)}"
+
+mount Club, document.querySelector('#app')

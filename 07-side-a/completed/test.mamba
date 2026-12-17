@@ -1,0 +1,27 @@
+grab assert from 'node:assert/strict'
+grab {clock, seekTo, toFront, neighbor} from './src/queue.mamba'
+
+assert.equal seekTo(25,180), 45
+assert.equal clock(seekTo(50,180)), '1:30'
+assert.equal clock(65.9), '1:05'
+assert.equal clock(180), '3:00'
+assert.equal seekTo(-10,180), 0
+assert.equal seekTo(120,180), 180
+assert.equal seekTo(25,NaN), 0
+assert.equal clock(Infinity), '0:00'
+present 'Quarter mark 0:45. Halfway 1:30.'
+
+# Two separate selections can have the same filename.
+a = {name: 'mix.wav'}
+b = {name: 'mix.wav'}
+pair = [a,b]
+assert.equal neighbor(pair, a, 1), b
+assert.equal neighbor(pair, a, -1), nothing
+assert.equal neighbor(pair, b, 1), nothing
+order = toFront pair, b
+assert.equal order[0], b
+assert.equal order[1], a
+assert.equal pair[0], a
+assert.equal neighbor(order, a, -1), b
+assert.equal neighbor(order, a, 1), nothing
+present 'Moving a song keeps both selections.'

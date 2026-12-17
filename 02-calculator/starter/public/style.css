@@ -1,0 +1,41 @@
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center;
+  background: radial-gradient(ellipse at top, #242333, #0b0b10 78%);
+  color: #fff6e3; font: 17px/1.4 system-ui;
+}
+main { width: min(92vw, 420px); padding: 24px 0 }
+p, h1 { margin: 0 }
+.brand { color: #ffda76; font: bold 12px monospace; letter-spacing: .22em }
+h1 { font-size: 40px; margin: 4px 0 18px; letter-spacing: -.04em }
+.case {
+  border: 1px solid #42414e; border-radius: 28px;
+  padding: 16px; background: #1c1c26; box-shadow: 0 20px 60px #0005;
+}
+.screen {
+  text-align: right; padding: 18px 12px; background: #101016;
+  border-radius: 16px; font-family: monospace; overflow-wrap: anywhere;
+}
+.line { color: #ffda76; font-size: 17px; min-height: 24px }
+[role=status] {
+  display: grid; align-items: center; min-height: 66px;
+  line-height: 1.12; letter-spacing: -.04em;
+}
+.large { font-size: clamp(30px, 9vw, 54px) }
+.small { font-size: clamp(19px, 5.5vw, 31px) }
+.pad {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 9px; margin-top: 16px;
+}
+button {
+  background: #30303e; color: inherit; font: 600 24px system-ui;
+  border: none; border-radius: 15px; min-height: clamp(48px, 8vh, 68px);
+  cursor: pointer; touch-action: manipulation;
+}
+.action { color: #90e6d6; font-size: 21px }
+.operator { color: #ffda76; background: #443929 }
+.equals { grid-column: span 2; background: #ffda76; color: #19130b }
+button:hover { filter: brightness(1.18) }
+button:active { transform: translateY(2px) }
+button:focus-visible { outline: 2px solid white; outline-offset: 2px }
+.hint { margin-top: 20px; font-size: 14px; text-align: center; color: #c5c4ce }

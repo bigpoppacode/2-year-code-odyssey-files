@@ -1,0 +1,17 @@
+sample = ->
+  [
+    [{id: 'mix', title: 'Mix music'}]
+    []
+    [{id: 'host', title: 'Credit host'}, {id: 'cam', title: 'Credit camera'}]
+  ]
+
+move = (board, id, lane, before = '') ->
+  card = board.flat().find (item) -> item.id is id
+  return board unless card and board[lane] and id isnt before
+  copy = board.map (column) -> column.filter (item) -> item.id isnt id
+  target = copy[lane]
+  spot = target.findIndex (item) -> item.id is before
+  target.splice (if spot < 0 then target.length otherwise spot), 0, card
+  copy
+
+share {sample, move}

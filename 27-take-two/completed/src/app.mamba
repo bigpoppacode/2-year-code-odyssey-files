@@ -1,0 +1,63 @@
+grab {Komponent, mount} from '@codecomeup/kofu'
+grab {section, p, div, button, a} from '@codecomeup/kofu/view'
+grab {finish, explain} from './rules.js'
+
+player = document.querySelector 'video'
+release = (stream) -> stream?.getTracks().forEach (track) -> track.stop()
+
+blueprint Studio inheritsFrom Komponent
+  state: -> {phase:'idle', note:'Choose only the practice tab.', ready:no}
+
+  stop: =>
+    if @recorder?.state is 'recording'
+      @setState {phase:'saving', note:'Finishing the take…'}
+      @recorder.stop()
+
+  start: =>
+    @setState {phase:'choosing', note:'Waiting for your choice…'}
+    stream = nothing
+    attempt
+      stream = waitForIt navigator.mediaDevices.getDisplayMedia {video:yes, audio:no}
+      @record stream
+    onFail issue
+      release stream
+      @setState {phase:'idle', note:explain(issue.name)}
+
+  record: (stream) ->
+    chunks = []
+    rec = make MediaRecorder stream, {mimeType:'video/webm'}
+    @recorder = rec
+    stream.getVideoTracks()[0].onended = @stop
+    rec.ondataavailable = (event) -> chunks.push event.data
+    rec.onerror = -> chunks.length = 0
+    rec.onstop = =>
+      release stream
+      attempt
+        file = finish chunks
+        if @url
+          URL.revokeObjectURL @url
+        @url = URL.createObjectURL file
+        player.src = @url
+        player.hidden = no
+        @setState {phase:'idle', ready:yes, note:"Take ready · #{file.size} bytes"}
+      onFail issue
+        @setState {phase:'idle', note:issue.message}
+    rec.start()
+    @setState {phase:'recording', note:'Recording · Stop here or in the browser.'}
+
+  download: =>
+    link = document.createElement 'a'
+    link.href = @url
+    link.download = 'practice.webm'
+    link.click()
+
+  present: ->
+    section =>
+      a {href:'./practice.html', target:'_blank', rel:'noopener'}, 'Practice tab'
+      p '.highlight', {role:'status'}, @state.note
+      div '.buttons', =>
+        button {onclick:@start, disabled:@state.phase isnt 'idle'}, 'Record tab or window'
+        button {onclick:@stop, disabled:@state.phase isnt 'recording'}, 'Stop'
+        button '.light', {onclick:@download, disabled:not @state.ready}, 'Download WebM'
+
+mount Studio, document.querySelector('#app')

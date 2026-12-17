@@ -1,0 +1,45 @@
+grab {mount} from '@codecomeup/kofu'
+grab {div, p, h2, strong, span, img, a, button, form, input, label} from '@codecomeup/kofu/view'
+grab Shell from './shell.js'
+
+blueprint Lesson inheritsFrom Shell
+  money: (cents) -> '$' + (cents / 100).toFixed(2)
+
+  product: (item, quantity, seller) ->
+    name = item.name
+    div '.card', =>
+      p '.tag', 'Independent editions'
+      h2 name
+      strong @money item.cents
+      if seller
+        @compose 'Set price', 'price', (=>
+          @field 'New price in cents', 'cents', {type:'number', min:1, max:99999}
+        ), {name}
+      otherwise
+        div '.row', =>
+          @act "Add #{name}", 'add', {name}
+          span "× #{quantity}"
+          @act 'Remove', 'remove', {name} if quantity
+
+  screen: (data, me, route) ->
+    seller = me is 'Ren'
+    p '.tag', 'Ren runs the shop · practice only · no payments'
+    div '.tiles', =>
+      forEvery item, index in data.products
+        @product item, data.cart[index], seller
+    unless seller
+      total = 0
+      forEvery item, index in data.products
+        total += item.cents * data.cart[index]
+      div '.row', =>
+        strong "Cart · #{@money(total)}"
+        @act 'Place practice order', 'checkout', {expected:String(total)} if total
+    h2 if seller then 'Incoming orders' otherwise 'Your receipts'
+    forEvery order in data.orders
+      div '.paper', {key:order.id}, =>
+        p '.tag', "Order #{order.id} / #{order.buyer}"
+        forEvery line in order.lines
+          p "#{line.qty} × #{line.name} at #{@money(line.cents)}"
+        h2 "Total #{@money(order.total)}"
+
+mount Lesson, document.querySelector('#app')

@@ -1,0 +1,14 @@
+grab assert from 'node:assert/strict'
+grab {deal, submit, score} from './src/rules.mamba'
+
+assert.deepEqual score('APPLE', 'ALLEY'), ['hit', 'near', 'miss', 'near', 'miss']
+assert.deepEqual score('APPLE', 'LLLLL'), ['miss', 'miss', 'miss', 'hit', 'miss']
+game = deal 'APPLE'
+assert.equal submit(game, 'A!'), game
+while game.rows.length < 5
+  game = submit game, 'ALLEY'
+assert.equal submit(game, 'apple').result, 'Solved in 6!'
+lost = submit game, 'zzzzz'
+assert.equal lost.result, 'Answer • APPLE'
+assert.equal submit(lost, 'APPLE'), lost
+present 'Repeated clues and both endings passed.'
