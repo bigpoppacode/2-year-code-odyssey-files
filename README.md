@@ -86,7 +86,7 @@ Use the numbers for reading order. Each lesson stands on its own. The last colum
 | 25 | [Dating App](25-dating/) | Use two fictional accounts. Show chat becoming available only after the second like. |
 | 26 | [Sudoku](26-sudoku/) | Enter a number that breaks a box rule without duplicating its row or column. |
 | 27 | [Screen Recorder](27-take-two/) | Share a test tab, stop from the browser control and play the downloaded clip. |
-| 28 | [Live Polling App](28-live-poll/) | Vote from two phones and show the result change without reloading. |
+| 28 | [Live Polling App](28-live-poll/) | Vote from two phone-sized browser sessions and watch the chart change without reloading. |
 | 29 | [File Sharing App](29-short-lease/) | Download a test file in a second browser, revoke its link and retry. |
 | 30 | [YouTube-Style Video Site](30-frame-club/) | Search for an uploaded clip by title and find it again in Watch Later. |
 
@@ -112,3 +112,15 @@ Use the numbers for reading order. Each lesson stands on its own. The last colum
 If a step fails, open an issue with the build number, step heading, expected result, actual result and first relevant error. Include your Node version. Remove credentials, private URLs, personal files and session tokens before posting.
 
 Code Come Up by [Big Poppa Code](https://bigpoppacode.io/). The projects use original names and examples. Product references describe familiar features. These exercises have no affiliation with the referenced companies.
+
+## When the result looks wrong
+
+**The terminal passes and the browser shows yesterday’s version.** Make sure your current directory contains the package you edited. Stop the process, run `npm run build` and start it again. Reload the address printed by that project. Check the browser’s Network panel for a missing script. The source belongs under `src`. The build writes the browser bundle.
+
+**A second tab already knows who I am.** Try a fresh browser profile or a private window. A duplicated tab can start with a copy of the original tab’s session. Check the name on both screens before you decide that a permission check failed.
+
+**The demo remembers an earlier run.** Reloading the browser, closing a tab and stopping Node have different effects. A board stored in local storage can survive all three. SQLite projects can reopen an old file. Use the guide’s fresh-file or reset instructions. Preserve the first run if you want to compare it later.
+
+**I want to try a phone layout.** Open your browser’s responsive view on the computer that started the project. The address 127.0.0.1 means the device you’re using. On a phone it points to that phone. For a local two-player test, use two independent browser sessions on the same machine, then set each viewport to phone width.
+
+**The browser blocked a recording.** Return to the lesson’s local address. Choose a single practice tab in the browser prompt. Canceling is one of the states the recorder needs to handle. If the browser offers no tab picker, try desktop Chromium. Never choose an entire screen that contains personal information.
